@@ -220,28 +220,25 @@ export default function HomeClient() {
               ))}
             </div>
           </div>
+
           <div className="relative">
-            <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-stone-900">Featured finds</p>
-                <span className="text-xs text-stone-500">Real listings</span>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {homeLoading && [0,1,2,3].map((i) => <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-stone-100" />)}
-                {!homeLoading && featured.slice(0,4).map((item, idx) => (
-                  <Link key={item._id} href={`/listings/${item._id}`} className="group rounded-2xl bg-stone-50 p-3 transition hover:bg-amber-50/50">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200">
-                      {item.images?.[0] ? (
-                        <Image src={item.images[0]} alt={item.title} fill className="object-cover transition duration-300 group-hover:scale-105" sizes="(max-width: 1024px) 40vw, 20vw" priority={idx < 2} />
-                      ) : <div className="flex h-full items-center justify-center text-xs text-stone-400">OldHaat</div>}
-                    </div>
-                    <p className="mt-3 line-clamp-1 text-sm font-medium text-stone-900">{item.title}</p>
-                    <p className="text-sm text-amber-700">৳{Number(item.price).toLocaleString("en-BD")}</p>
-                  </Link>
-                ))}
-                {!homeLoading && featured.length === 0 && (
-                  <div className="col-span-2 rounded-2xl bg-stone-50 p-6 text-center text-sm text-stone-500">Approved listings will appear here.</div>
-                )}
+            <div className="absolute -left-4 -top-4 h-24 w-24 rounded-full bg-amber-200/50 blur-2xl" aria-hidden="true" />
+            <div className="absolute -bottom-6 -right-4 h-28 w-28 rounded-full bg-orange-200/50 blur-2xl" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-3 shadow-xl shadow-stone-200/60">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100 sm:aspect-[5/4] lg:aspect-[4/5]">
+                <Image
+                  src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1400&q=80"
+                  alt="Pre-owned gadgets and electronics ready for a new home"
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/45 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/92 p-4 shadow-sm backdrop-blur">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">OldHaat marketplace</p>
+                  <p className="mt-1 text-sm font-medium text-stone-900">Quality pre-owned tech, furniture &amp; more — ready for a second life.</p>
+                </div>
               </div>
             </div>
           </div>
