@@ -37,6 +37,7 @@ export default function Navbar() {
   const links = (
     <>
       <NavLink href="/" onClick={close}>Marketplace</NavLink>
+      <NavLink href="/assistant" onClick={close}>AI Assistant</NavLink>
       {!loading && isAuthenticated && <NavLink href="/dashboard" onClick={close}>Dashboard</NavLink>}
       {!loading && isAuthenticated && user?.role === "buyer" && <NavLink href="/orders" onClick={close}>My orders</NavLink>}
       {!loading && isAuthenticated && user?.role === "seller" && (
