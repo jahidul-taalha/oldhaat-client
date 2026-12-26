@@ -46,11 +46,16 @@ function AdminModerationContent() {
     setActionError("");
     try {
       const body = decision === "reject" ? { decision, reason: reasonById[`s-${id}`] || "" } : { decision };
-      await apiRequest(`/sellers/applications/${id}/decision`, {
+      const res = await apiRequest(`/sellers/applications/${id}/decision`, {
         method: "PATCH",
         body: JSON.stringify(body),
       });
+      const updated = res.data;
       setApplications((prev) => prev.filter((a) => a._id !== id));
+      if (updated?._id) {
+        // keep local state consistent if this list is ever reused
+        setApplications((prev) => prev.map((a) => (a._id === id ? updated : a)).filter((a) => a._id !== id));
+      }
     } catch (err) {
       setActionError(err.message || "Could not review application");
     }
@@ -60,11 +65,19 @@ function AdminModerationContent() {
     setActionError("");
     try {
       const body = status === "rejected" ? { status, reason: reasonById[`l-${id}`] || "" } : { status };
-      await apiRequest(`/listings/${id}/moderation`, {
+      const res = await apiRequest(`/listings/${id}/moderation`, {
         method: "PATCH",
         body: JSON.stringify(body),
       });
-      setListings((prev) => prev.filter((l) => l._id !== id));
+      const updated = res.data;
+      setListings((prev) => {
+        const next = prev.map((l) => (l._id === id ? { ...l, ...updated } : l));
+        // If a status filter is active, remove items that no longer belong in it.
+        if (statusFilter && updated?.status && updated.status !== statusFilter) {
+          return next.filter((l) => l._id !== id);
+        }
+        return next;
+      });
     } catch (err) {
       setActionError(err.message || "Could not moderate listing");
     }
@@ -122,7 +135,7 @@ function AdminModerationContent() {
                           <p className="font-medium text-stone-900">{app.shopName}</p>
                           <p className="mt-1 text-sm text-stone-600">{app.description}</p>
                           <p className="mt-1 text-xs text-stone-500">
-                            {app.phone || "No phone"} {app.location ? `· ${app.location}` : ""}
+                            {app.phone || "No phone"} {app.location ? `• ${app.location}` : ""}
                           </p>
                         </div>
                         <div className="flex flex-col gap-2 sm:w-72">
@@ -175,51 +188,81 @@ function AdminModerationContent() {
                 <StateBox type="empty" title="No listings in this status" />
               ) : (
                 <div className="space-y-3">
-                  {listings.map((listing) => (
-                    <div key={listing._id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="flex gap-3">
-                          <div className="h-16 w-20 shrink-0 overflow-hidden rounded-md bg-stone-100">
-                            {listing.images?.[0] && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={listing.images[0]} alt={listing.title} className="h-full w-full object-cover" />
+                  {listings.map((listing) => {
+                    const isPending = listing.status === "pending";
+                    const isApproved = listing.status === "approved";
+                    const isRejected = listing.status === "rejected";
+                    return (
+                      <div key={listing._id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="flex gap-3">
+                            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-md bg-stone-100">
+                              {listing.images?.[0] && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={listing.images[0]} alt={listing.title} className="h-full w-full object-cover" />
+                              )}
+                            </div>
+                            <div>
+                              <Link href={`/listings/${listing._id}`} className="font-medium text-stone-900 hover:text-amber-700">
+                                {listing.title}
+                              </Link>
+                              <p className="mt-1 text-sm text-stone-600">
+                                {formatPrice(listing.price)} • {listing.category?.name || "No category"} • {listing.seller?.shopName || "Unknown seller"}
+                              </p>
+                              <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${isApproved ? "bg-emerald-100 text-emerald-800" : isRejected ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>
+                                  {listing.status}
+                                </span>
+                                {isRejected && listing.moderationReason && (
+                                  <span className="text-xs text-stone-500">Reason: {listing.moderationReason}</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-2 sm:w-72">
+                            {!isApproved && !isRejected && (
+                              <>
+                                <input
+                                  type="text" value={reasonById[`l-${listing._id}`] || ""}
+                                  onChange={(e) => setReasonById((prev) => ({ ...prev, [`l-${listing._id}`]: e.target.value }))}
+                                  placeholder="Rejection reason (required to reject)"
+                                  className="rounded-md border border-stone-300 px-3 py-1.5 text-sm"
+                                />
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button" onClick={() => moderateListing(listing._id, "approved")}
+                                    className="flex-1 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+                                  >
+                                    Approve
+                                  </button>
+                                  <button
+                                    type="button" onClick={() => moderateListing(listing._id, "rejected")}
+                                    className="flex-1 rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50"
+                                  >
+                                    Reject
+                                  </button>
+                                </div>
+                              </>
                             )}
-                          </div>
-                          <div>
-                            <Link href={`/listings/${listing._id}`} className="font-medium text-stone-900 hover:text-amber-700">
-                              {listing.title}
-                            </Link>
-                            <p className="mt-1 text-sm text-stone-600">
-                              {formatPrice(listing.price)} · {listing.category?.name || "No category"} · {listing.seller?.shopName || "Unknown seller"}
-                            </p>
-                            <p className="mt-1 text-xs text-stone-500 capitalize">Status: {listing.status}</p>
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-2 sm:w-72">
-                          <input
-                            type="text" value={reasonById[`l-${listing._id}`] || ""}
-                            onChange={(e) => setReasonById((prev) => ({ ...prev, [`l-${listing._id}`]: e.target.value }))}
-                            placeholder="Rejection reason (required to reject)"
-                            className="rounded-md border border-stone-300 px-3 py-1.5 text-sm"
-                          />
-                          <div className="flex gap-2">
-                            <button
-                              type="button" onClick={() => moderateListing(listing._id, "approved")}
-                              className="flex-1 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              type="button" onClick={() => moderateListing(listing._id, "rejected")}
-                              className="flex-1 rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50"
-                            >
-                              Reject
-                            </button>
+                            {isApproved && (
+                              <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Listing is approved and visible in the marketplace.</div>
+                            )}
+                            {isRejected && (
+                              <div className="space-y-2">
+                                <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">Listing is rejected.</div>
+                                <button
+                                  type="button" onClick={() => moderateListing(listing._id, "approved")}
+                                  className="w-full rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+                                >
+                                  Approve instead
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
