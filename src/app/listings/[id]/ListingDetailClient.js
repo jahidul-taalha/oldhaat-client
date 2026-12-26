@@ -158,6 +158,7 @@ export default function ListingDetailClient() {
 
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-stone-900">{listing.title}</h1>
           <p className="mt-3 text-2xl font-semibold text-amber-700">{formatPrice(listing.price)}</p>
+          {(listing.location || listing.seller?.location) && <p className="mt-2 text-sm text-stone-500">Location: {listing.location || listing.seller?.location}</p>}
           <p className="mt-1 text-sm text-stone-500">
             {summary.count > 0 ? `★ ${summary.averageRating} (${summary.count} review${summary.count === 1 ? "" : "s"})` : "No reviews yet"}
           </p>

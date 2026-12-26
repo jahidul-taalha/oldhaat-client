@@ -25,6 +25,7 @@ export default function Navbar() {
   const { user, isAuthenticated, logout, loading } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   const handleLogout = async () => {
     await logout();
@@ -34,70 +35,100 @@ export default function Navbar() {
 
   const close = () => setOpen(false);
 
-  const links = (
-    <>
-      <NavLink href="/" onClick={close}>Marketplace</NavLink>
-      <NavLink href="/assistant" onClick={close}>AI Assistant</NavLink>
-      {!loading && isAuthenticated && <NavLink href="/dashboard" onClick={close}>Dashboard</NavLink>}
-      {!loading && isAuthenticated && user?.role === "buyer" && <NavLink href="/orders" onClick={close}>My orders</NavLink>}
-      {!loading && isAuthenticated && user?.role === "seller" && (
-        <>
-          <NavLink href="/listings/new" onClick={close}>Create listing</NavLink>
-          <NavLink href="/seller/listings" onClick={close}>My listings</NavLink>
-          <NavLink href="/seller/orders" onClick={close}>Orders</NavLink>
-        </>
-      )}
-      {!loading && isAuthenticated && user?.role !== "seller" && user?.role !== "admin" && (
-        <NavLink href="/seller/apply" onClick={close}>Become a seller</NavLink>
-      )}
-      {!loading && user?.role === "admin" && <NavLink href="/admin/moderation" onClick={close}>Moderation</NavLink>}
-    </>
-  );
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const q = search.trim();
+    router.push(q ? `/?search=${encodeURIComponent(q)}#marketplace` : "/#marketplace");
+    setOpen(false);
+  };
 
   return (
-    <header className="border-b border-stone-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2" onClick={close}>
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-amber-600 text-sm font-bold text-white">OH</span>
-          <span className="text-lg font-semibold tracking-tight text-stone-900">OldHaat</span>
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2" onClick={close}>
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-sm font-bold text-white shadow-sm">
+            OH
+          </span>
+          <div className="leading-tight">
+            <span className="block text-lg font-semibold tracking-tight text-stone-900">OldHaat</span>
+            <span className="hidden text-[11px] text-stone-500 sm:block">Pre-owned, re-loved</span>
+          </div>
         </Link>
 
-        <button type="button" className="inline-flex items-center rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700 md:hidden" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
+        <form onSubmit={submitSearch} className="hidden flex-1 items-center md:flex">
+          <label htmlFor="nav-search" className="sr-only">Search listings</label>
+          <input
+            id="nav-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search for phones, furniture, books..."
+            className="w-full rounded-l-lg border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2"
+          />
+          <button type="submit" className="rounded-r-lg bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-stone-800">
+            Search
+          </button>
+        </form>
+
+        <div className="ml-auto hidden items-center gap-1 lg:flex">
+          <NavLink href="/#categories" onClick={close}>Categories</NavLink>
+          <NavLink href="/assistant" onClick={close}>AI Assistant</NavLink>
+          {!loading && isAuthenticated && <NavLink href="/dashboard" onClick={close}>Dashboard</NavLink>}
+          {!loading && isAuthenticated && user?.role === "buyer" && <NavLink href="/orders" onClick={close}>My orders</NavLink>}
+          {!loading && isAuthenticated && user?.role === "seller" && <NavLink href="/seller/listings" onClick={close}>My listings</NavLink>}
+          {!loading && user?.role === "admin" && <NavLink href="/admin/moderation" onClick={close}>Admin</NavLink>}
+        </div>
+
+        <div className="hidden items-center gap-2 md:flex">
+          {!loading && !isAuthenticated ? (
+            <Link href="/login" className="rounded-md px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">Login</Link>
+          ) : !loading && isAuthenticated ? (
+            <button type="button" onClick={handleLogout} className="rounded-md px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">Logout</button>
+          ) : null}
+          <Link href={isAuthenticated ? "/listings/new" : "/login"} className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700">
+            Sell an item
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          className="ml-auto inline-flex items-center rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700 md:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Toggle menu"
+        >
           {open ? "Close" : "Menu"}
         </button>
-
-        <nav className="hidden items-center gap-1 md:flex">
-          {links}
-          {!loading && !isAuthenticated ? (
-            <>
-              <NavLink href="/login" onClick={close}>Login</NavLink>
-              <Link href="/register" className="ml-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">Register</Link>
-            </>
-          ) : null}
-          {!loading && isAuthenticated ? (
-            <div className="ml-3 flex items-center gap-3">
-              <span className="hidden text-sm text-stone-600 lg:inline">{user?.name} <span className="text-stone-400">({user?.role})</span></span>
-              <button type="button" onClick={handleLogout} className="rounded-md border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">Logout</button>
-            </div>
-          ) : null}
-        </nav>
       </div>
 
       {open && (
-        <div className="border-t border-stone-200 px-4 py-3 md:hidden">
+        <div className="border-t border-stone-200 px-4 py-4 md:hidden">
+          <form onSubmit={submitSearch} className="mb-4 flex">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search listings..."
+              className="w-full rounded-l-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm"
+            />
+            <button type="submit" className="rounded-r-lg bg-stone-900 px-4 py-2 text-sm text-white">Go</button>
+          </form>
           <div className="flex flex-col gap-1">
-            {links}
+            <NavLink href="/" onClick={close}>Marketplace</NavLink>
+            <NavLink href="/#categories" onClick={close}>Categories</NavLink>
+            <NavLink href="/assistant" onClick={close}>AI Assistant</NavLink>
+            {!loading && isAuthenticated && <NavLink href="/dashboard" onClick={close}>Dashboard</NavLink>}
+            {!loading && isAuthenticated && user?.role === "buyer" && <NavLink href="/orders" onClick={close}>My orders</NavLink>}
+            {!loading && isAuthenticated && user?.role === "seller" && <NavLink href="/seller/listings" onClick={close}>My listings</NavLink>}
+            {!loading && user?.role === "admin" && <NavLink href="/admin/moderation" onClick={close}>Admin</NavLink>}
+            <Link href="/listings/new" onClick={close} className="mt-2 rounded-md bg-amber-600 px-3 py-2 text-center text-sm font-medium text-white">Sell an item</Link>
             {!loading && !isAuthenticated ? (
               <>
                 <NavLink href="/login" onClick={close}>Login</NavLink>
                 <NavLink href="/register" onClick={close}>Register</NavLink>
               </>
-            ) : (
-              <>
-                <div className="px-3 py-2 text-sm text-stone-600">Signed in as {user?.name} ({user?.role})</div>
-                <button type="button" onClick={handleLogout} className="rounded-md px-3 py-2 text-left text-sm font-medium text-stone-700 hover:bg-stone-100">Logout</button>
-              </>
-            )}
+            ) : !loading && isAuthenticated ? (
+              <button type="button" onClick={handleLogout} className="rounded-md px-3 py-2 text-left text-sm font-medium text-stone-700 hover:bg-stone-100">Logout</button>
+            ) : null}
           </div>
         </div>
       )}
