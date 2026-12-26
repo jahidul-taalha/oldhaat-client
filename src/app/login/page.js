@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 export default function LoginPage() {
   const { login, isAuthenticated, loading } = useAuth();
@@ -40,13 +41,27 @@ export default function LoginPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Welcome back</h1>
         <p className="mt-2 text-sm text-stone-600">Sign in to your OldHaat account.</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          {error && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className="mt-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
+        <div className="mt-6">
+          <GoogleSignInButton
+            text="signin_with"
+            onSuccess={() => router.push("/dashboard")}
+            onError={(msg) => setError(msg)}
+          />
+        </div>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-stone-200" />
+          <span className="text-xs font-medium uppercase tracking-wide text-stone-400">or continue with email</span>
+          <div className="h-px flex-1 bg-stone-200" />
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="email" className="mb-1 block text-sm font-medium text-stone-700">
               Email

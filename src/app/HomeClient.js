@@ -1,7 +1,8 @@
 ﻿"use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ListingCard, { CONDITIONS } from "@/components/ListingCard";
 import StateBox from "@/components/StateBox";
@@ -42,11 +43,44 @@ function categoryIcon(name = "") {
   return CATEGORY_ICONS.default;
 }
 
+function pickFeatured(items) {
+  const withImages = items.filter((i) => i?.images?.[0]);
+  const pool = withImages.length >= 4 ? withImages : items;
+  const picked = [];
+  const seenCategories = new Set();
+  for (const item of pool) {
+    const cat = item.category?._id || item.category?.name || "";
+    if (picked.length < 4 && !seenCategories.has(cat)) {
+      picked.push(item);
+      seenCategories.add(cat);
+    }
+  }
+  for (const item of pool) {
+    if (picked.length >= 4) break;
+    if (!picked.find((p) => p._id === item._id)) picked.push(item);
+  }
+  return picked.slice(0, 4);
+}
+
+function ListingSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <div className="aspect-[4/3] animate-pulse bg-stone-200" />
+      <div className="space-y-3 p-4">
+        <div className="h-4 w-3/4 animate-pulse rounded bg-stone-200" />
+        <div className="h-4 w-1/2 animate-pulse rounded bg-stone-100" />
+        <div className="h-10 w-full animate-pulse rounded bg-stone-100" />
+      </div>
+    </div>
+  );
+}
+
 export default function HomeClient() {
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search") || "";
 
   const [allListings, setAllListings] = useState([]);
+  const [homeLoading, setHomeLoading] = useState(true);
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, search: urlSearch });
@@ -67,13 +101,25 @@ export default function HomeClient() {
   }, [urlSearch]);
 
   useEffect(() => {
-    apiRequest("/categories").then((res) => setCategories(res.data || [])).catch(() => setCategories([]));
-  }, []);
-
-  useEffect(() => {
-    apiRequest("/listings?limit=8&sort=newest")
-      .then((res) => setAllListings(res.data?.items || []))
-      .catch(() => setAllListings([]));
+    let cancelled = false;
+    (async () => {
+      try {
+        const [catRes, listRes] = await Promise.all([
+          apiRequest("/categories"),
+          apiRequest("/listings?limit=12&sort=newest"),
+        ]);
+        if (cancelled) return;
+        setCategories(catRes.data || []);
+        setAllListings(listRes.data?.items || []);
+      } catch {
+        if (cancelled) return;
+        setCategories([]);
+        setAllListings([]);
+      } finally {
+        if (!cancelled) setHomeLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -115,6 +161,24 @@ export default function HomeClient() {
     return () => { cancelled = true; };
   }, [debouncedSearch, filters.categoryId, filters.condition, filters.minPrice, filters.maxPrice, filters.sort, page, refreshKey]);
 
+  const featured = useMemo(() => pickFeatured(allListings), [allListings]);
+  const recent = useMemo(() => {
+    const featuredIds = new Set(featured.map((i) => i._id));
+    const out = [];
+    for (const item of allListings) {
+      if (!featuredIds.has(item._id)) out.push(item);
+      if (out.length >= 4) break;
+    }
+    if (out.length < 4) {
+      for (const item of allListings) {
+        if (out.find((x) => x._id === item._id)) continue;
+        out.push(item);
+        if (out.length >= 4) break;
+      }
+    }
+    return out.slice(0, 4);
+  }, [allListings, featured]);
+
   const updateFilter = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
     if (key !== "search") setPage(1);
@@ -127,8 +191,6 @@ export default function HomeClient() {
   };
 
   const hasActiveFilters = filters.search || filters.categoryId || filters.condition || filters.minPrice !== "" || filters.maxPrice !== "" || filters.sort !== "newest";
-  const featured = allListings.slice(0, 4);
-  const recent = allListings.slice(0, 8);
 
   return (
     <div>
@@ -136,7 +198,7 @@ export default function HomeClient() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-20">
           <div>
             <p className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-800">
-              Bangladesh’s community marketplace for pre-owned goods
+              Bangladesh&apos;s community marketplace for pre-owned goods
             </p>
             <h1 className="mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl lg:text-6xl">
               Buy smart. Sell easy.
@@ -149,7 +211,7 @@ export default function HomeClient() {
               <a href="#marketplace" className="inline-flex items-center justify-center rounded-xl bg-amber-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700">Browse listings</a>
               <Link href="/listings/new" className="inline-flex items-center justify-center rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50">Sell an item</Link>
             </div>
-            <div className="mt-8 grid grid-cols-3 gap-4 max-w-md">
+            <div className="mt-8 grid max-w-md grid-cols-3 gap-4">
               {[["10k+", "Value saved"], ["Local", "Community deals"], ["Secure", "Stripe checkout"]].map(([v,l]) => (
                 <div key={l} className="rounded-xl border border-stone-200 bg-white/80 p-3">
                   <p className="text-lg font-semibold text-stone-900">{v}</p>
@@ -165,18 +227,21 @@ export default function HomeClient() {
                 <span className="text-xs text-stone-500">Real listings</span>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3">
-                {(featured.length ? featured : [{_id:"p1",title:"MacBook Air M1",price:65000,condition:"good"},{_id:"p2",title:"Mountain Bike",price:12000,condition:"good"},{_id:"p3",title:"Sony Headphones",price:8500,condition:"like-new"},{_id:"p4",title:"Study Desk",price:4500,condition:"good"}]).slice(0,4).map((item) => (
-                  <div key={item._id} className="rounded-2xl bg-stone-50 p-3">
-                    <div className="aspect-[4/3] overflow-hidden rounded-xl bg-stone-200">
+                {homeLoading && [0,1,2,3].map((i) => <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-stone-100" />)}
+                {!homeLoading && featured.slice(0,4).map((item, idx) => (
+                  <Link key={item._id} href={`/listings/${item._id}`} className="group rounded-2xl bg-stone-50 p-3 transition hover:bg-amber-50/50">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200">
                       {item.images?.[0] ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.images[0]} alt={item.title} className="h-full w-full object-cover" />
+                        <Image src={item.images[0]} alt={item.title} fill className="object-cover transition duration-300 group-hover:scale-105" sizes="(max-width: 1024px) 40vw, 20vw" priority={idx < 2} />
                       ) : <div className="flex h-full items-center justify-center text-xs text-stone-400">OldHaat</div>}
                     </div>
                     <p className="mt-3 line-clamp-1 text-sm font-medium text-stone-900">{item.title}</p>
                     <p className="text-sm text-amber-700">৳{Number(item.price).toLocaleString("en-BD")}</p>
-                  </div>
+                  </Link>
                 ))}
+                {!homeLoading && featured.length === 0 && (
+                  <div className="col-span-2 rounded-2xl bg-stone-50 p-6 text-center text-sm text-stone-500">Approved listings will appear here.</div>
+                )}
               </div>
             </div>
           </div>
@@ -191,14 +256,15 @@ export default function HomeClient() {
           </div>
           <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">See all listings →</a>
         </div>
-        <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-          {(categories.length ? categories : [{_id:"c1",name:"Electronics"},{_id:"c2",name:"Furniture"},{_id:"c3",name:"Books"},{_id:"c4",name:"Vehicles"},{_id:"c5",name:"Fashion"},{_id:"c6",name:"Home"}]).slice(0,6).map((cat) => (
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {(categories.length ? categories : []).slice(0,6).map((cat) => (
             <button key={cat._id} type="button" onClick={() => { updateFilter("categoryId", cat._id); document.getElementById("marketplace")?.scrollIntoView({behavior:"smooth"}); }} className="rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-xl">{categoryIcon(cat.name)}</div>
               <p className="mt-4 font-medium text-stone-900">{cat.name}</p>
               <p className="mt-1 text-xs text-stone-500">Browse items</p>
             </button>
           ))}
+          {!homeLoading && categories.length === 0 && <p className="col-span-full text-sm text-stone-500">Categories will appear here.</p>}
         </div>
       </section>
 
@@ -212,11 +278,13 @@ export default function HomeClient() {
             <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">Browse marketplace →</a>
           </div>
           <div className="mt-8">
-            {featured.length === 0 ? (
+            {homeLoading ? (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{[0,1,2,3].map((i) => <ListingSkeleton key={i} />)}</div>
+            ) : featured.length === 0 ? (
               <StateBox type="empty" title="No featured listings yet" message="Approved listings will appear here once sellers post items." />
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                {featured.map((listing) => <ListingCard key={listing._id} listing={listing} />)}
+                {featured.map((listing, idx) => <ListingCard key={listing._id} listing={listing} priority={idx < 2} />)}
               </div>
             )}
           </div>
@@ -274,7 +342,7 @@ export default function HomeClient() {
         </div>
 
         <div className="mt-8">
-          {loading ? <StateBox type="loading" title="Loading listings..." /> : error ? <StateBox type="error" title="Could not load listings" message={error} action={<button type="button" onClick={() => setRefreshKey((k) => k + 1)} className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">Retry</button>} /> : listings.length === 0 ? <StateBox type="empty" title="No listings found" message="Try adjusting or clearing your filters." action={hasActiveFilters ? <button type="button" onClick={clearFilters} className="font-medium text-amber-700 hover:text-amber-800">Clear filters</button> : null} /> : (
+          {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({length:8}).map((_,i)=><ListingSkeleton key={i} />)}</div> : error ? <StateBox type="error" title="Could not load listings" message={error} action={<button type="button" onClick={() => setRefreshKey((k) => k + 1)} className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">Retry</button>} /> : listings.length === 0 ? <StateBox type="empty" title="No listings found" message="Try adjusting or clearing your filters." action={hasActiveFilters ? <button type="button" onClick={clearFilters} className="font-medium text-amber-700 hover:text-amber-800">Clear filters</button> : null} /> : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {listings.map((listing) => <ListingCard key={listing._id} listing={listing} />)}
@@ -296,24 +364,71 @@ export default function HomeClient() {
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-amber-700">Recently added</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Fresh from the community</h2>
+            <p className="mt-2 text-sm text-stone-600">New approved listings, different from our featured picks.</p>
           </div>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(recent.length ? recent : []).slice(0,4).map((listing) => <ListingCard key={`recent-${listing._id}`} listing={listing} />)}
-            {recent.length === 0 && <div className="sm:col-span-2 lg:col-span-4"><StateBox type="empty" title="No recent listings yet" message="New approved listings will show up here." /></div>}
+            {homeLoading && [0,1,2,3].map((i) => <ListingSkeleton key={i} />)}
+            {!homeLoading && recent.map((listing) => <ListingCard key={`recent-${listing._id}`} listing={listing} />)}
+            {!homeLoading && recent.length === 0 && <div className="sm:col-span-2 lg:col-span-4"><StateBox type="empty" title="No recent listings yet" message="New approved listings will show up here." /></div>}
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="text-center">
+        <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-medium text-amber-700">How it works</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Simple, safe, and local</h2>
+          <p className="mt-3 text-sm leading-7 text-stone-600">Three easy steps to buy or sell pre-owned goods with confidence on OldHaat.</p>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {[["1. List or discover","Sellers post pre-owned items with real photos and details. Buyers browse by category, price, and condition."],["2. Connect with confidence","Approved listings, clear seller info, and transparent pricing help you make better decisions."],["3. Pay securely","Checkout with Stripe and track orders from your dashboard. Payment is confirmed by verified webhooks."]].map(([title,desc]) => (
-            <div key={title} className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <h3 className="text-lg font-semibold text-stone-900">{title}</h3>
-              <p className="mt-3 text-sm leading-7 text-stone-600">{desc}</p>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {[
+            {
+              step: "01",
+              title: "List or Discover",
+              desc: "Sellers post pre-owned items with real photos and details. Buyers browse by category, price, and condition to find the right match.",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16.5 16.5 3.5 3.5M11 8v6M8 11h6"/></svg>
+              ),
+              bg: "bg-amber-50",
+              border: "hover:border-amber-200",
+              accent: "text-amber-700",
+              num: "bg-amber-600",
+            },
+            {
+              step: "02",
+              title: "Connect with Confidence",
+              desc: "Approved listings, clear seller info, and transparent pricing help you make better decisions before you commit.",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 12.5 11 14.5 15.5 9.5"/><path d="M12 3.5 19 6.5V12c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5V6.5l7-3Z"/></svg>
+              ),
+              bg: "bg-emerald-50",
+              border: "hover:border-emerald-200",
+              accent: "text-emerald-700",
+              num: "bg-emerald-600",
+            },
+            {
+              step: "03",
+              title: "Pay Securely",
+              desc: "Checkout with Stripe and track orders from your dashboard. Payment is confirmed only by verified webhooks.",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="6.5" width="17" height="11" rx="2.5"/><path d="M3.5 10h17M7.5 14h3"/></svg>
+              ),
+              bg: "bg-sky-50",
+              border: "hover:border-sky-200",
+              accent: "text-sky-700",
+              num: "bg-sky-600",
+            },
+          ].map((s) => (
+            <div key={s.step} className={`group relative rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md ${s.border}`}>
+              <div className="flex items-start justify-between gap-4">
+                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${s.bg} ${s.accent}`}>
+                  {s.icon}
+                </div>
+                <span className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold text-white ${s.num}`}>{s.step}</span>
+              </div>
+              <h3 className="mt-6 text-lg font-semibold text-stone-900">{s.title}</h3>
+              <p className="mt-3 text-sm leading-7 text-stone-600">{s.desc}</p>
+              <div className={`mt-5 h-1 w-12 rounded-full ${s.bg} transition-all duration-200 group-hover:w-20`} />
             </div>
           ))}
         </div>
@@ -348,16 +463,25 @@ export default function HomeClient() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="rounded-3xl bg-amber-600 px-6 py-10 text-white sm:px-10">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-sm font-medium text-amber-100">For sellers</p>
-              <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Turn unused items into cash</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-amber-50">Create a seller profile, list your pre-owned products, and reach buyers looking for great deals.</p>
+        <div className="relative overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-600 via-amber-600 to-orange-500 px-6 py-10 text-white shadow-sm sm:px-10 sm:py-12">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-16 right-20 h-48 w-48 rounded-full bg-orange-300/20" />
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-50">For sellers</p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Turn unused items into cash</h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-amber-50/95 sm:text-base">
+                Create a seller profile, post real photos, and reach buyers across Bangladesh who are looking for great pre-owned deals.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-amber-50">
+                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-white" />Free to list</span>
+                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-white" />Local buyers</span>
+                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-white" />Secure payments</span>
+              </div>
             </div>
-            <div className="flex gap-3">
-              <Link href="/seller/apply" className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-amber-800 hover:bg-amber-50">Become a seller</Link>
-              <Link href="/listings/new" className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-700">Post a listing</Link>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch">
+              <Link href="/seller/apply" className="inline-flex items-center justify-center rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-amber-800 shadow-sm transition hover:bg-amber-50">Become a Seller</Link>
+              <Link href="/listings/new" className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-transparent px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">Post a Listing</Link>
             </div>
           </div>
         </div>

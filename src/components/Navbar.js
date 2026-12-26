@@ -45,7 +45,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" onClick={close}>
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" onClick={close} aria-label="OldHaat home">
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-sm font-bold text-white shadow-sm">
             OH
           </span>
@@ -81,13 +81,10 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-2 md:flex">
           {!loading && !isAuthenticated ? (
-            <Link href="/login" className="rounded-md px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">Login</Link>
+            <Link href="/login" className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700">Login</Link>
           ) : !loading && isAuthenticated ? (
             <button type="button" onClick={handleLogout} className="rounded-md px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">Logout</button>
           ) : null}
-          <Link href={isAuthenticated ? "/listings/new" : "/login"} className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700">
-            Sell an item
-          </Link>
         </div>
 
         <button
@@ -95,6 +92,7 @@ export default function Navbar() {
           className="ml-auto inline-flex items-center rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700 md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
+          aria-expanded={open}
         >
           {open ? "Close" : "Menu"}
         </button>
@@ -120,7 +118,6 @@ export default function Navbar() {
             {!loading && isAuthenticated && user?.role === "buyer" && <NavLink href="/orders" onClick={close}>My orders</NavLink>}
             {!loading && isAuthenticated && user?.role === "seller" && <NavLink href="/seller/listings" onClick={close}>My listings</NavLink>}
             {!loading && user?.role === "admin" && <NavLink href="/admin/moderation" onClick={close}>Admin</NavLink>}
-            <Link href="/listings/new" onClick={close} className="mt-2 rounded-md bg-amber-600 px-3 py-2 text-center text-sm font-medium text-white">Sell an item</Link>
             {!loading && !isAuthenticated ? (
               <>
                 <NavLink href="/login" onClick={close}>Login</NavLink>

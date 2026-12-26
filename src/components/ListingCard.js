@@ -1,3 +1,4 @@
+﻿import Image from "next/image";
 import Link from "next/link";
 
 export const CONDITIONS = ["new", "like-new", "good", "fair", "for-parts"];
@@ -7,7 +8,7 @@ export const formatPrice = (price) => {
   return `৳${price.toLocaleString("en-BD")}`;
 };
 
-export default function ListingCard({ listing }) {
+export default function ListingCard({ listing, priority = false }) {
   const image = listing.images?.[0];
   const location = listing.location || listing.seller?.location;
 
@@ -18,11 +19,13 @@ export default function ListingCard({ listing }) {
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={image}
             alt={listing.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            priority={priority}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-stone-400">

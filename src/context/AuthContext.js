@@ -51,6 +51,16 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
+  const loginWithGoogle = async (credential) => {
+    const res = await apiRequest("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+    });
+    setToken(res.data.token);
+    setUser(res.data.user);
+    return res.data.user;
+  };
+
   const refreshUser = async () => {
     try {
       const res = await apiRequest("/auth/me");
@@ -80,6 +90,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!user,
     login,
     register,
+    loginWithGoogle,
     logout,
     refreshUser,
     hasRole: (...roles) => !!user && roles.includes(user.role),

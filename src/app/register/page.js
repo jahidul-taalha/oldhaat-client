@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 export default function RegisterPage() {
   const { register, isAuthenticated, loading } = useAuth();
@@ -48,20 +49,34 @@ export default function RegisterPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Create your account</h1>
         <p className="mt-2 text-sm text-stone-600">Join OldHaat to buy or sell pre-owned goods.</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          {error && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              <p>{error}</p>
-              {fieldErrors.length > 0 && (
-                <ul className="mt-1 list-inside list-disc">
-                  {fieldErrors.map((msg) => (
-                    <li key={msg}>{msg}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+        {error && (
+          <div className="mt-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p>{error}</p>
+            {fieldErrors.length > 0 && (
+              <ul className="mt-1 list-inside list-disc">
+                {fieldErrors.map((msg) => (
+                  <li key={msg}>{msg}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
+        <div className="mt-6">
+          <GoogleSignInButton
+            text="signup_with"
+            onSuccess={() => router.push("/dashboard")}
+            onError={(msg) => { setError(msg); setFieldErrors([]); }}
+          />
+        </div>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-stone-200" />
+          <span className="text-xs font-medium uppercase tracking-wide text-stone-400">or register with email</span>
+          <div className="h-px flex-1 bg-stone-200" />
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="mb-1 block text-sm font-medium text-stone-700">
               Full name
@@ -125,7 +140,7 @@ export default function RegisterPage() {
               <option value="buyer">Buy items (Buyer)</option>
               <option value="seller">Sell items (Seller)</option>
             </select>
-            <p className="mt-1 text-xs text-stone-500">Admin accounts are managed by the platform.</p>
+            <p className="mt-1 text-xs text-stone-500">Admin accounts are managed by the platform. Google sign-up creates a buyer account; you can apply to sell later.</p>
           </div>
 
           <button

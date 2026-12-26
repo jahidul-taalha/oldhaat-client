@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
+import FloatingAssistant from "@/components/FloatingAssistant";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,10 +37,7 @@ export default function RootLayout({ children }) {
             <footer className="border-t border-stone-200 bg-stone-950 text-stone-300">
               <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-4">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-sm font-bold text-white">OH</span>
-                    <span className="text-lg font-semibold text-white">OldHaat</span>
-                  </div>
+                  <Link href="/" className="inline-flex items-center gap-2" aria-label="OldHaat home"><span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-sm font-bold text-white">OH</span><span className="text-lg font-semibold text-white">OldHaat</span></Link>
                   <p className="mt-4 text-sm leading-7 text-stone-400">A community marketplace for pre-owned goods. Buy smart, sell easy, and give useful things a second life.</p>
                 </div>
                 <div>
@@ -77,9 +75,12 @@ export default function RootLayout({ children }) {
                 </div>
               </div>
             </footer>
+            <Suspense fallback={null}><FloatingAssistant /></Suspense>
           </div>
         </AuthProvider>
       </body>
     </html>
   );
 }
+
+
