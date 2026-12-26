@@ -103,7 +103,19 @@ function DashboardContent() {
   );
 
   if (loading) return <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6"><StateBox type="loading" title="Loading dashboard..." /></div>;
-  if (error) return <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6"><StateBox type="error" title="Could not load dashboard" message={error} /></div>;
+  if (error) {
+    const isSellerProfileIssue = /seller profile|seller application/i.test(error);
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <StateBox
+          type="error"
+          title="Could not load dashboard"
+          message={error}
+          action={isSellerProfileIssue ? <Link href="/seller/apply" className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">Go to seller application</Link> : undefined}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
