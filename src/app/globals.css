@@ -17,3 +17,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.hero-fade-up { animation: fade-up .7s ease-out both; }
+.hero-fade-up-delay { animation: fade-up .7s ease-out .15s both; }
+.hero-fade-up-delay-2 { animation: fade-up .7s ease-out .3s both; }
+.hero-fade-in { animation: fade-in .9s ease-out .1s both; }

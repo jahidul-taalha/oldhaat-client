@@ -4,12 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-
-function getInitials(name = "") {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "U";
-  return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join("");
-}
+import UserAvatar from "@/components/UserAvatar";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, loading } = useAuth();
@@ -95,14 +90,7 @@ export default function Navbar() {
 
           {!loading && isAuthenticated ? (
             <Link href="/dashboard" className="hidden items-center gap-2 rounded-xl border border-stone-200 bg-white px-2 py-1.5 pr-3 hover:bg-stone-50 sm:flex" aria-label="Open dashboard">
-              {user?.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatarUrl} alt={user.name || "User"} className="h-8 w-8 rounded-full object-cover" />
-              ) : (
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">
-                  {getInitials(user?.name)}
-                </span>
-              )}
+              <UserAvatar user={user} size={32} />
               <span className="max-w-[120px] truncate text-sm font-medium text-stone-800">{user?.name || "Account"}</span>
             </Link>
           ) : !loading ? (
@@ -130,14 +118,7 @@ export default function Navbar() {
               <div className="absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl border border-stone-200 bg-white p-2 shadow-lg" role="menu">
                 {!loading && isAuthenticated && (
                   <div className="mb-2 flex items-center gap-3 rounded-xl bg-stone-50 px-3 py-3">
-                    {user?.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={user.avatarUrl} alt={user.name || "User"} className="h-10 w-10 rounded-full object-cover" />
-                    ) : (
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-800">
-                        {getInitials(user?.name)}
-                      </span>
-                    )}
+                    <UserAvatar user={user} size={40} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-stone-900">{user?.name || "Account"}</p>
                       <p className="truncate text-xs capitalize text-stone-500">{user?.role || "user"}</p>
@@ -202,12 +183,7 @@ export default function Navbar() {
           )}
           {!loading && isAuthenticated && (
             <Link href="/dashboard" onClick={() => setMobileOpenPath(null)} className="mt-3 flex items-center gap-3 rounded-xl bg-stone-50 px-3 py-2 sm:hidden">
-              {user?.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatarUrl} alt={user.name || "User"} className="h-8 w-8 rounded-full object-cover" />
-              ) : (
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">{getInitials(user?.name)}</span>
-              )}
+              <UserAvatar user={user} size={32} />
               <span className="min-w-0 truncate text-sm font-medium text-stone-800">{user?.name || "Account"}</span>
             </Link>
           )}

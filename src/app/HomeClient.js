@@ -194,52 +194,86 @@ export default function HomeClient() {
 
   return (
     <div>
-      <section className="overflow-hidden border-b border-stone-200 bg-[radial-gradient(circle_at_top_left,_#fff7ed,_#fafaf9_45%,_#f5f5f4_100%)]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-20">
-          <div>
-            <p className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-800">
+      <section className="relative overflow-hidden border-b border-stone-200 bg-[#FBF7F2]">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl" />
+          <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-orange-100/70 blur-3xl" />
+          <div className="absolute bottom-0 left-1/3 h-48 w-48 rounded-full bg-stone-200/60 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:items-end lg:gap-14 lg:py-20">
+          <div className="max-w-2xl">
+            <p className="hero-fade-up inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-white/70 px-4 py-1.5 text-sm font-medium text-amber-800 shadow-sm backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               Bangladesh&apos;s community marketplace for pre-owned goods
             </p>
-            <h1 className="mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl lg:text-6xl">
-              Buy smart. Sell easy.
-              <span className="block text-amber-700">Give good things another life.</span>
+
+            <h1 className="hero-fade-up-delay mt-6 text-5xl font-semibold leading-[0.95] tracking-tight text-stone-950 sm:text-6xl lg:text-7xl">
+              Give great things
+              <span className="mt-2 block font-serif italic text-amber-700">a second life.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-stone-600 sm:text-lg">
-              OldHaat helps people across Bangladesh buy and sell quality second-hand items — from phones and laptops to furniture and books — with trusted listings and simple checkout.
+
+            <p className="hero-fade-up-delay mt-6 max-w-xl text-base leading-8 text-stone-600 sm:text-lg">
+              OldHaat brings buyers and sellers together to trade quality pre-owned phones, furniture, books, and everyday essentials — simply, safely, and locally.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="#marketplace" className="inline-flex items-center justify-center rounded-xl bg-amber-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700">Browse listings</a>
-              <Link href="/listings/new" className="inline-flex items-center justify-center rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50">Sell an item</Link>
+
+            <div className="hero-fade-up-delay-2 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a href="#marketplace" className="inline-flex items-center justify-center rounded-full bg-amber-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-amber-600/20 transition hover:-translate-y-0.5 hover:bg-amber-700">
+                Explore Listings
+                <svg viewBox="0 0 24 24" className="ml-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5"/></svg>
+              </a>
+              <Link href="/listings/new" className="inline-flex items-center justify-center rounded-full border border-stone-300 bg-white/80 px-7 py-3.5 text-sm font-semibold text-stone-800 transition hover:-translate-y-0.5 hover:border-stone-400 hover:bg-white">
+                Start Selling
+              </Link>
             </div>
-            <div className="mt-8 grid max-w-md grid-cols-3 gap-4">
-              {[["10k+", "Value saved"], ["Local", "Community deals"], ["Secure", "Stripe checkout"]].map(([v,l]) => (
-                <div key={l} className="rounded-xl border border-stone-200 bg-white/80 p-3">
-                  <p className="text-lg font-semibold text-stone-900">{v}</p>
-                  <p className="text-xs text-stone-500">{l}</p>
+
+            <div className="mt-10 grid gap-5 border-t border-stone-200/80 pt-6 sm:grid-cols-3">
+              {[
+                { title: "Verified community", desc: "Moderated listings and approved sellers." },
+                { title: "Secure checkout", desc: "Stripe payments with trusted order flow." },
+                { title: "Local value", desc: "Pre-owned finds that make sense in BDT." },
+              ].map((item) => (
+                <div key={item.title} className="flex gap-3">
+                  <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 4 4 10-9"/></svg>
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-stone-900">{item.title}</p>
+                    <p className="mt-1 text-xs leading-5 text-stone-500">{item.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="relative">
-            <div className="absolute -left-4 -top-4 h-24 w-24 rounded-full bg-amber-200/50 blur-2xl" aria-hidden="true" />
-            <div className="absolute -bottom-6 -right-4 h-28 w-28 rounded-full bg-orange-200/50 blur-2xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-3 shadow-xl shadow-stone-200/60">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100 sm:aspect-[5/4] lg:aspect-[4/5]">
+          <div className="hero-fade-in relative mx-auto w-full max-w-xl lg:max-w-none">
+            <div className="absolute -right-3 -top-3 hidden h-full w-full rounded-[2rem] border border-amber-200/70 bg-amber-100/30 sm:block" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-stone-200 shadow-2xl shadow-stone-900/10">
+              <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]">
                 <Image
-                  src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1400&q=80"
-                  alt="Pre-owned gadgets and electronics ready for a new home"
+                  src="https://images.unsplash.com/photo-1556742111-a301076d9d18?auto=format&fit=crop&w=1400&q=80"
+                  alt="A customer completing a purchase, representing a trusted second-hand marketplace exchange"
                   fill
                   priority
                   className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  sizes="(max-width: 1024px) 100vw, 46vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/45 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/92 p-4 shadow-sm backdrop-blur">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">OldHaat marketplace</p>
-                  <p className="mt-1 text-sm font-medium text-stone-900">Quality pre-owned tech, furniture &amp; more — ready for a second life.</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/55 via-stone-950/0 to-stone-950/5" />
+                <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-800 shadow-sm backdrop-blur">
+                  Buy &amp; sell with confidence
+                </div>
+                <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
+                  <div className="max-w-xs rounded-2xl border border-white/30 bg-white/92 p-4 shadow-lg backdrop-blur">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">The OldHaat way</p>
+                    <p className="mt-2 text-sm leading-6 text-stone-700">Real people. Real listings. A smarter way to pass things on.</p>
+                  </div>
                 </div>
               </div>
+            </div>
+
+            <div className="absolute -left-2 bottom-10 hidden rounded-2xl border border-stone-200 bg-white/95 p-4 shadow-lg backdrop-blur sm:-left-6 sm:block">
+              <p className="text-xs font-medium text-stone-500">Built for everyday deals</p>
+              <p className="mt-1 text-lg font-semibold text-stone-900">Phones • Furniture • Books</p>
             </div>
           </div>
         </div>

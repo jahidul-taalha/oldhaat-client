@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
 import { useAuth } from "@/context/AuthContext";
+import UserAvatar from "@/components/UserAvatar";
 import { apiRequest } from "@/lib/api";
 import { formatPrice } from "@/components/ListingCard";
 
@@ -119,10 +120,13 @@ function DashboardContent() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <p className="text-sm font-medium text-amber-700 capitalize">{user?.role} dashboard</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">Hello, {user?.name}</h1>
-        <p className="mt-1 text-sm text-stone-600">Real-time data from your account and marketplace activity.</p>
+      <div className="mb-6 flex items-start gap-4">
+        <UserAvatar user={user} size={52} className="shrink-0 ring-2 ring-amber-100" />
+        <div>
+          <p className="text-sm font-medium text-amber-700 capitalize">{user?.role} dashboard</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">Hello, {user?.name}</h1>
+          <p className="mt-1 text-sm text-stone-600">Real-time data from your account and marketplace activity.</p>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
