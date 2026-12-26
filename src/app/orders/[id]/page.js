@@ -7,6 +7,13 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
 import { apiRequest } from "@/lib/api";
 
+const formatMoney = (amount, currency) => {
+  const cur = String(currency || "bdt").toLowerCase();
+  const n = Number(amount);
+  if (cur === "bdt") return `৳${n.toLocaleString("en-BD")}`;
+  return `${n.toFixed(2)} ${cur.toUpperCase()}`;
+};
+
 function OrderDetailContent() {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
@@ -14,10 +21,22 @@ function OrderDetailContent() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    apiRequest(`/orders/${id}`)
-      .then((res) => setOrder(res.data))
-      .catch((err) => setError(err.message || "Could not load order"))
-      .finally(() => setLoading(false));
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await apiRequest(`/orders/${id}`);
+        if (!cancelled) setOrder(res.data);
+      } catch (err) {
+        if (!cancelled) setError(err.message || "Could not load order");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
+    const timer = setInterval(() => {
+      if (!cancelled) load();
+    }, 5000);
+    return () => { cancelled = true; clearInterval(timer); };
   }, [id]);
 
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><StateBox type="loading" title="Loading order..." /></div>;
@@ -40,7 +59,8 @@ function OrderDetailContent() {
         </div>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div><dt className="text-xs uppercase tracking-wide text-stone-500">Amount</dt><dd className="mt-1 text-sm text-stone-900">${Number(order.amount).toFixed(2)} {String(order.currency || "usd").toUpperCase()}</dd></div>
+          <div><dt className="text-xs uppercase tracking-wide text-stone-500">Amount</dt><dd className="mt-1 text-sm text-stone-900">{formatMoney(order.amount, order.currency)}</dd></div>
+          <div><dt className="text-xs uppercase tracking-wide text-stone-500">Transaction ref</dt><dd className="mt-1 break-all text-sm text-stone-900">{order.stripePaymentIntentId || order.stripeSessionId || "Not available"}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Payment</dt><dd className="mt-1 text-sm text-stone-900">{order.paymentStatus}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Listing ID</dt><dd className="mt-1 break-all text-sm text-stone-900">{String(order.listingId)}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Paid at</dt><dd className="mt-1 text-sm text-stone-900">{order.paidAt ? new Date(order.paidAt).toLocaleString() : "Not confirmed"}</dd></div>

@@ -9,6 +9,13 @@ import UserAvatar from "@/components/UserAvatar";
 import { apiRequest } from "@/lib/api";
 import { formatPrice } from "@/components/ListingCard";
 
+const formatMoney = (amount, currency = "bdt") => {
+  const cur = String(currency || "bdt").toLowerCase();
+  const n = Number(amount || 0);
+  if (cur === "bdt") return `৳${n.toLocaleString("en-BD")}`;
+  return `${n.toFixed(2)} ${cur.toUpperCase()}`;
+};
+
 function StatCard({ label, value }) {
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
@@ -27,7 +34,7 @@ function Bars({ data, valueKey = "revenue", labelKey = "month" }) {
         <div key={d[labelKey]}>
           <div className="mb-1 flex justify-between text-xs text-stone-600">
             <span>{d[labelKey]}</span>
-            <span>{typeof d[valueKey] === "number" ? `$${d[valueKey].toFixed(2)}` : d[valueKey]}</span>
+            <span>{typeof d[valueKey] === "number" ? formatMoney(d[valueKey]) : d[valueKey]}</span>
           </div>
           <div className="h-2 rounded-full bg-stone-100">
             <div className="h-2 rounded-full bg-amber-500" style={{ width: `${Math.max(4, (Number(d[valueKey]) / max) * 100)}%` }} />
@@ -141,7 +148,7 @@ function DashboardContent() {
                     <StatCard label="Users" value={data.summary.totalUsers} />
                     <StatCard label="Sellers" value={data.summary.totalSellers} />
                     <StatCard label="Listings" value={data.summary.totalListings} />
-                    <StatCard label="Revenue" value={`$${Number(data.summary.totalRevenue).toFixed(2)}`} />
+                    <StatCard label="Revenue" value={formatMoney(data.summary.totalRevenue)} />
                     <StatCard label="Pending sellers" value={data.summary.pendingSellerApplications} />
                     <StatCard label="Pending listings" value={data.summary.pendingListingApprovals} />
                     <StatCard label="Orders" value={data.summary.totalOrders} />
@@ -161,7 +168,7 @@ function DashboardContent() {
               {tab === "users" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-4 font-medium text-stone-900">Recent users</h2><MiniTable empty="No users." columns={[{key:"name",label:"Name"},{key:"email",label:"Email"},{key:"role",label:"Role",render:(r)=><span className="capitalize">{r.role}</span>},{key:"createdAt",label:"Joined",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentUsers} /></div>}
               {tab === "sellers" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Seller applications</h2><Link href="/admin/moderation" className="text-sm font-medium text-amber-700">Open moderation</Link></div><MiniTable empty="No seller applications." columns={[{key:"shopName",label:"Shop"},{key:"status",label:"Status",render:(r)=><span className="capitalize">{r.status}</span>},{key:"createdAt",label:"Applied",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentSellerApplications} /></div>}
               {tab === "listings" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Recent listings</h2><Link href="/admin/moderation" className="text-sm font-medium text-amber-700">Open moderation</Link></div><MiniTable empty="No listings." columns={[{key:"title",label:"Title"},{key:"price",label:"Price",render:(r)=>formatPrice(r.price)},{key:"status",label:"Status",render:(r)=><span className="capitalize">{r.status}</span>},{key:"createdAt",label:"Created",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentListings} /></div>}
-              {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-4 font-medium text-stone-900">Recent orders</h2><MiniTable empty="No orders." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"amount",label:"Amount",render:(r)=>`$${Number(r.amount).toFixed(2)}`},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus},{key:"createdAt",label:"Date",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentOrders} /></div>}
+              {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-4 font-medium text-stone-900">Recent orders</h2><MiniTable empty="No orders." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"buyerName",label:"Buyer",render:(r)=>r.buyerName||r.buyerEmail||"-"},{key:"sellerName",label:"Seller",render:(r)=>r.sellerName||"-"},{key:"amount",label:"Amount",render:(r)=>formatMoney(r.amount, r.currency)},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus},{key:"ref",label:"Txn ref",render:(r)=>{const ref=r.stripePaymentIntentId||r.stripeSessionId; return ref ? <span className="block max-w-[140px] truncate" title={ref}>{ref}</span> : "-";}},{key:"createdAt",label:"Date",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentOrders} /></div>}
             </>
           )}
 
@@ -173,7 +180,7 @@ function DashboardContent() {
                     <StatCard label="Listings" value={data.summary.totalListings} />
                     <StatCard label="Approved" value={data.summary.approvedListings} />
                     <StatCard label="Pending" value={data.summary.pendingListings} />
-                    <StatCard label="Revenue" value={`$${Number(data.summary.totalRevenue).toFixed(2)}`} />
+                    <StatCard label="Revenue" value={formatMoney(data.summary.totalRevenue)} />
                     <StatCard label="Orders" value={data.summary.totalOrders} />
                     <StatCard label="Paid orders" value={data.summary.paidOrders} />
                   </div>
@@ -182,7 +189,7 @@ function DashboardContent() {
                 </>
               )}
               {tab === "listings" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Your listings</h2><Link href="/seller/listings" className="text-sm font-medium text-amber-700">Manage listings</Link></div><MiniTable empty="No listings yet." columns={[{key:"title",label:"Title"},{key:"price",label:"Price",render:(r)=>formatPrice(r.price)},{key:"status",label:"Status",render:(r)=><span className="capitalize">{r.status}</span>},{key:"availability",label:"Available",render:(r)=>r.availability?"Yes":"No"}]} rows={data.recentListings} /></div>}
-              {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Related orders</h2><Link href="/seller/orders" className="text-sm font-medium text-amber-700">View all</Link></div><MiniTable empty="No orders yet." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"amount",label:"Amount",render:(r)=>`$${Number(r.amount).toFixed(2)}`},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus}]} rows={data.recentOrders} /></div>}
+              {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Related orders</h2><Link href="/seller/orders" className="text-sm font-medium text-amber-700">View all</Link></div><MiniTable empty="No orders yet." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"amount",label:"Amount",render:(r)=>formatMoney(r.amount, r.currency)},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus}]} rows={data.recentOrders} /></div>}
             </>
           )}
 
@@ -194,12 +201,12 @@ function DashboardContent() {
                     <StatCard label="Orders" value={data.summary.totalOrders} />
                     <StatCard label="Paid orders" value={data.summary.paidOrders} />
                     <StatCard label="Pending" value={data.summary.pendingOrders} />
-                    <StatCard label="Total spent" value={`$${Number(data.summary.totalSpent).toFixed(2)}`} />
+                    <StatCard label="Total spent" value={formatMoney(data.summary.totalSpent)} />
                   </div>
                   <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-2 font-medium text-stone-900">Profile</h2><p className="text-sm text-stone-700">{data.profile?.name} · {data.profile?.email}</p><p className="mt-1 text-sm text-stone-600 capitalize">Role: {data.profile?.role}</p><Link href="/orders" className="mt-3 inline-block text-sm font-medium text-amber-700">View order history</Link></div>
                 </>
               )}
-              {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Order history</h2><Link href="/orders" className="text-sm font-medium text-amber-700">Open orders</Link></div><MiniTable empty="No orders yet." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"amount",label:"Amount",render:(r)=>`$${Number(r.amount).toFixed(2)}`},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus},{key:"createdAt",label:"Date",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentOrders} /></div>}
+              {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Order history</h2><Link href="/orders" className="text-sm font-medium text-amber-700">Open orders</Link></div><MiniTable empty="No orders yet." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"amount",label:"Amount",render:(r)=>formatMoney(r.amount, r.currency)},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus},{key:"createdAt",label:"Date",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentOrders} /></div>}
               {tab === "reviews" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-4 font-medium text-stone-900">Your reviews</h2><MiniTable empty="No reviews yet." columns={[{key:"rating",label:"Rating",render:(r)=>`${r.rating}/5`},{key:"comment",label:"Comment"},{key:"createdAt",label:"Date",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentReviews} /></div>}
             </>
           )}
