@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const NavLink = ({ href, children, onClick }) => {
   const pathname = usePathname();
-  const active = pathname === href;
+  const active = pathname === href || (href !== "/" && pathname?.startsWith(href + "/"));
   return (
     <Link
       href={href}
@@ -58,13 +58,19 @@ export default function Navbar() {
         </button>
 
         <nav className="hidden items-center gap-1 md:flex">
-          <NavLink href="/">Home</NavLink>
+          <NavLink href="/">Marketplace</NavLink>
           {!loading && isAuthenticated && <NavLink href="/dashboard">Dashboard</NavLink>}
           {!loading && isAuthenticated && user?.role === "seller" && (
-            <span className="rounded-md px-3 py-2 text-sm text-stone-500">Seller</span>
+            <>
+              <NavLink href="/listings/new">Create listing</NavLink>
+              <NavLink href="/seller/listings">My listings</NavLink>
+            </>
           )}
-          {!loading && isAuthenticated && user?.role === "admin" && (
-            <span className="rounded-md px-3 py-2 text-sm text-stone-500">Admin</span>
+          {!loading && isAuthenticated && user?.role !== "seller" && user?.role !== "admin" && (
+            <NavLink href="/seller/apply">Become a seller</NavLink>
+          )}
+          {!loading && user?.role === "admin" && (
+            <NavLink href="/admin/moderation">Moderation</NavLink>
           )}
           {!loading && !isAuthenticated ? (
             <>
@@ -97,9 +103,21 @@ export default function Navbar() {
       {open && (
         <div className="border-t border-stone-200 px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
-            <NavLink href="/" onClick={close}>Home</NavLink>
+            <NavLink href="/" onClick={close}>Marketplace</NavLink>
             {!loading && isAuthenticated && (
               <NavLink href="/dashboard" onClick={close}>Dashboard</NavLink>
+            )}
+            {!loading && isAuthenticated && user?.role === "seller" && (
+              <>
+                <NavLink href="/listings/new" onClick={close}>Create listing</NavLink>
+                <NavLink href="/seller/listings" onClick={close}>My listings</NavLink>
+              </>
+            )}
+            {!loading && isAuthenticated && user?.role !== "seller" && user?.role !== "admin" && (
+              <NavLink href="/seller/apply" onClick={close}>Become a seller</NavLink>
+            )}
+            {!loading && user?.role === "admin" && (
+              <NavLink href="/admin/moderation" onClick={close}>Moderation</NavLink>
             )}
             {!loading && !isAuthenticated ? (
               <>

@@ -51,6 +51,18 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
+  const refreshUser = async () => {
+    try {
+      const res = await apiRequest("/auth/me");
+      setUser(res.data);
+      return res.data;
+    } catch {
+      clearToken();
+      setUser(null);
+      return null;
+    }
+  };
+
   const logout = async () => {
     try {
       await apiRequest("/auth/logout", { method: "POST" });
@@ -69,6 +81,7 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    refreshUser,
     hasRole: (...roles) => !!user && roles.includes(user.role),
   };
 
