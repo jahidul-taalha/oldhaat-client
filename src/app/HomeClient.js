@@ -24,15 +24,15 @@ const DEFAULT_FILTERS = {
 };
 
 const CATEGORY_ICONS = {
-  electronics: "??",
-  furniture: "??",
-  vehicles: "??",
-  books: "??",
-  fashion: "??",
-  sports: "??",
-  home: "??",
-  music: "??",
-  default: "???",
+  electronics: "📱",
+  furniture: "🪑",
+  vehicles: "🚗",
+  books: "📚",
+  fashion: "👕",
+  sports: "⚽",
+  home: "🏠",
+  music: "🎵",
+  default: "🏷️",
 };
 
 function categoryIcon(name = "") {
@@ -312,7 +312,7 @@ export default function HomeClient() {
 
               <div className="absolute -bottom-2 left-6 z-20 rounded-2xl bg-white px-4 py-3 shadow-lg sm:left-8">
                 <p className="text-xs font-medium text-stone-500">Pre-owned, re-loved</p>
-                <p className="mt-0.5 text-sm font-semibold text-stone-900">Phones � Furniture � Books</p>
+                <p className="mt-0.5 text-sm font-semibold text-stone-900">Phones · Furniture · Books</p>
               </div>
             </div>
           </div>
@@ -332,22 +332,24 @@ export default function HomeClient() {
             <p className="text-sm font-medium text-amber-700">Browse by category</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Popular categories</h2>
           </div>
-          <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">See all listings ?</a>
+          <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">See all listings →</a>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {(categories.length ? categories : []).slice(0,6).map((cat, idx) => (
             <button
               key={cat._id}
               type="button"
               onClick={() => { updateFilter("categoryId", cat._id); document.getElementById("marketplace")?.scrollIntoView({behavior:"smooth"}); }}
-              className="reveal-up group rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_8px_24px_-8px_rgba(251,146,60,0.35)] focus:outline-none focus:ring-2 focus:ring-amber-500"
-              style={{ animationDelay: `${idx * 60}ms` }}
+              className="reveal-up group flex min-h-[168px] flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_10px_28px_-10px_rgba(251,146,60,0.35)] focus:outline-none focus:ring-2 focus:ring-amber-500"
+              style={{ animationDelay: `${idx * 70}ms` }}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-orange-50 text-xl text-amber-700 ring-1 ring-amber-100 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:from-amber-200 group-hover:to-orange-100">
-                {categoryIcon(cat.name)}
+              <div>
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-50 text-2xl ring-1 ring-amber-100 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:from-amber-200 group-hover:to-orange-100">
+                  {categoryIcon(cat.name)}
+                </div>
+                <p className="mt-5 text-lg font-semibold text-stone-900">{cat.name}</p>
               </div>
-              <p className="mt-4 font-medium text-stone-900">{cat.name}</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-stone-500 transition-colors group-hover:text-amber-700">
+              <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 transition-colors group-hover:text-amber-700">
                 Browse items
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </p>
@@ -364,7 +366,7 @@ export default function HomeClient() {
               <p className="text-sm font-medium text-amber-700">Handpicked for you</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Featured products</h2>
             </div>
-            <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">Browse marketplace ?</a>
+            <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">Browse marketplace →</a>
           </div>
           <div className="mt-8">
             {homeLoading ? (
@@ -529,9 +531,9 @@ export default function HomeClient() {
             <p className="text-sm font-medium text-amber-700">Why choose OldHaat</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">A marketplace built for trust</h2>
             <div className="mt-6 space-y-4">
-              {[["Verified listings","Admin moderation and seller approval help keep the marketplace clean."],["Real value","Find quality pre-owned products at realistic prices in BDT."],["Built for community","OldHaat makes reuse easy � good for your wallet and the planet."]].map(([t,d]) => (
+              {[["Verified listings","Admin moderation and seller approval help keep the marketplace clean."],["Real value","Find quality pre-owned products at realistic prices in BDT."],["Built for community","OldHaat makes reuse easy — good for your wallet and the planet."]].map(([t,d]) => (
                 <div key={t} className="flex gap-3">
-                  <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">?</span>
+                  <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">✓</span>
                   <div><p className="font-medium text-stone-900">{t}</p><p className="text-sm leading-6 text-stone-600">{d}</p></div>
                 </div>
               ))}
