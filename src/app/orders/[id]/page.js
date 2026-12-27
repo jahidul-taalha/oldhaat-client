@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
+import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
 
 const formatMoney = (amount, currency) => {
@@ -16,9 +18,11 @@ const formatMoney = (amount, currency) => {
 
 function OrderDetailContent() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +42,27 @@ function OrderDetailContent() {
     }, 5000);
     return () => { cancelled = true; clearInterval(timer); };
   }, [id]);
+
+  const canConfirmDelivery =
+    user?.role === "buyer" &&
+    order &&
+    String(order.buyerId) === String(user.id) &&
+    order.status === "shipped" &&
+    order.paymentStatus === "paid";
+
+  const handleConfirmDelivery = async () => {
+    if (!window.confirm("Confirm that you received this order?")) return;
+    setConfirming(true);
+    try {
+      const res = await apiRequest(`/orders/${id}/confirm-delivery`, { method: "PATCH" });
+      setOrder(res.data);
+      toast.success("Delivery confirmed.");
+    } catch (err) {
+      toast.error(err.message || "Could not confirm delivery");
+    } finally {
+      setConfirming(false);
+    }
+  };
 
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><StateBox type="loading" title="Loading order..." /></div>;
   if (error || !order) return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><StateBox type="error" title="Order unavailable" message={error} action={<Link href="/orders" className="font-medium text-amber-700">Back to orders</Link>} /></div>;
@@ -67,10 +92,26 @@ function OrderDetailContent() {
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Payment</dt><dd className="mt-1 text-sm text-stone-900">{order.paymentStatus}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Listing ID</dt><dd className="mt-1 break-all text-sm text-stone-900">{String(order.listingId)}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Paid at</dt><dd className="mt-1 text-sm text-stone-900">{order.paidAt ? new Date(order.paidAt).toLocaleString() : "Not confirmed"}</dd></div>
+          {order.deliveredAt && <div><dt className="text-xs uppercase tracking-wide text-stone-500">Delivered at</dt><dd className="mt-1 text-sm text-stone-900">{new Date(order.deliveredAt).toLocaleString()}</dd></div>}
         </dl>
 
         {order.paymentStatus !== "paid" && (
           <p className="mt-6 rounded-md bg-amber-50 p-3 text-sm text-amber-800">Payment status is updated only after verified Stripe webhook events.</p>
+        )}
+
+        {canConfirmDelivery && (
+          <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <p className="text-sm font-medium text-emerald-900">Order shipped</p>
+            <p className="mt-1 text-sm text-emerald-800">If you have received this order, confirm delivery.</p>
+            <button
+              type="button"
+              onClick={handleConfirmDelivery}
+              disabled={confirming}
+              className="mt-3 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
+            >
+              {confirming ? "Confirming..." : "Confirm delivery"}
+            </button>
+          </div>
         )}
 
         <div className="mt-6">
