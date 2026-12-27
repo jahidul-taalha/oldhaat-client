@@ -6,6 +6,13 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
 import { apiRequest } from "@/lib/api";
 
+const formatMoney = (amount, currency = "bdt") => {
+  const cur = String(currency || "bdt").toLowerCase();
+  const n = Number(amount || 0);
+  if (cur === "bdt") return `৳${n.toLocaleString("en-BD")}`;
+  return `${n.toFixed(2)} ${cur.toUpperCase()}`;
+};
+
 function OrdersContent() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,10 +37,10 @@ function OrdersContent() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-medium text-stone-900">{order.listingSnapshot?.title || "Listing"}</p>
-                    <p className="mt-1 text-sm text-stone-600">${Number(order.amount).toFixed(2)} · {new Date(order.createdAt).toLocaleString()}</p>
+                    <p className="mt-1 text-sm text-stone-600">{formatMoney(order.amount, order.currency)} • {new Date(order.createdAt).toLocaleString()}</p>
                   </div>
                   <div className="flex gap-2">
-                    <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium capitalize text-stone-700">{order.status.replace("_", " ")}</span>
+                    <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium capitalize text-stone-700">{String(order.status).replace(/_/g, " ")}</span>
                     <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${order.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{order.paymentStatus}</span>
                   </div>
                 </div>
