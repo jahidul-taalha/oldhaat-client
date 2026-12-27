@@ -11,7 +11,11 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   useEffect(() => {
     if (loading) return;
     if (!isAuthenticated) {
-      router.replace("/login");
+      const current =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : "/";
+      router.replace(`/login?next=${encodeURIComponent(current)}`);
       return;
     }
     if (allowedRoles && !allowedRoles.includes(user.role)) {

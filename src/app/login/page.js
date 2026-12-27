@@ -1,21 +1,29 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
-export default function LoginPage() {
+const safeNextPath = (value) => {
+  if (typeof value !== "string") return "/dashboard";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  return value;
+};
+
+function LoginPageContent() {
   const { login, isAuthenticated, loading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && isAuthenticated) router.replace("/dashboard");
-  }, [loading, isAuthenticated, router]);
+    if (!loading && isAuthenticated) router.replace(nextPath);
+  }, [loading, isAuthenticated, router, nextPath]);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -27,7 +35,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(form);
-      router.push("/dashboard");
+      router.push(nextPath);
     } catch (err) {
       setError(err.message || "Login failed");
     } finally {
@@ -50,7 +58,7 @@ export default function LoginPage() {
         <div className="mt-6">
           <GoogleSignInButton
             text="signin_with"
-            onSuccess={() => router.push("/dashboard")}
+            onSuccess={() => router.push(nextPath)}
             onError={(msg) => setError(msg)}
           />
         </div>
@@ -111,5 +119,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto flex max-w-6xl justify-center px-4 py-12 sm:px-6 sm:py-16"><div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8"><p className="text-sm text-stone-500">Loading...</p></div></div>}>
+      <LoginPageContent />
+    </Suspense>
   );
 }
