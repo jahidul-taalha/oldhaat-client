@@ -197,6 +197,7 @@ export default function ListingForm({ initial = {}, onSubmit, submitLabel = "Sav
                   type="button"
                   onClick={() => setField("images", form.images.filter((_, i) => i !== idx))}
                   className="absolute right-1 top-1 rounded bg-red-600 px-1.5 text-xs text-white"
+                  aria-label={`Remove image ${idx + 1}`}
                 >
                   ×
                 </button>

@@ -542,7 +542,7 @@ export default function HomeClient() {
           <div className="rounded-3xl bg-stone-900 p-8 text-white shadow-sm">
             <p className="text-sm font-medium text-amber-300">AI Shopping Assistant</p>
             <h3 className="mt-3 text-2xl font-semibold">Not sure what to buy?</h3>
-            <p className="mt-3 text-sm leading-7 text-stone-300">Ask OldHaat AI to find products by budget, category, or condition. It recommends real approved listings from the marketplace � no fake products.</p>
+            <p className="mt-3 text-sm leading-7 text-stone-300">Ask OldHaat AI to find products by budget, category, or condition. It recommends real approved listings from the marketplace — no fake products.</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {["Phone under ?30,000","Good condition desk","Laptop for study"].map((p) => (
                 <span key={p} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-stone-200">{p}</span>
