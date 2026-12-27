@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
 import { apiRequest } from "@/lib/api";
@@ -62,8 +63,11 @@ function SellerOrdersContent() {
         body: JSON.stringify({ status: next }),
       });
       setOrders((prev) => prev.map((o) => (o._id === order._id ? { ...o, ...res.data } : o)));
+      toast.success(`Order marked as ${next}.`);
     } catch (err) {
-      setActionError(err.message || "Could not update order status");
+      const message = err.message || "Could not update order status";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

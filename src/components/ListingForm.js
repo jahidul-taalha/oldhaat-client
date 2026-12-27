@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import StateBox from "@/components/StateBox";
 import { CONDITIONS } from "@/components/ListingCard";
 import { apiRequest } from "@/lib/api";
@@ -71,9 +72,14 @@ export default function ListingForm({ initial = {}, onSubmit, submitLabel = "Sav
     setImageError("");
     try {
       const url = await uploadFile(file);
-      if (url) addImageUrl(url);
+      if (url) {
+        addImageUrl(url);
+        toast.success("Image uploaded.");
+      }
     } catch (err) {
-      setImageError(err.message || "Image upload failed");
+      const message = err.message || "Image upload failed";
+      setImageError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
     }

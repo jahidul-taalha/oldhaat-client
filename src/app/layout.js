@@ -1,6 +1,7 @@
 ﻿import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Toaster } from "sonner";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
@@ -76,6 +77,7 @@ export default function RootLayout({ children }) {
               </div>
             </footer>
             <Suspense fallback={null}><FloatingAssistant /></Suspense>
+            <Toaster richColors position="top-right" closeButton />
           </div>
         </AuthProvider>
       </body>

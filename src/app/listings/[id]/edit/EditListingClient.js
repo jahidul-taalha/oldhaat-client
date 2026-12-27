@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import ListingForm from "@/components/ListingForm";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
@@ -35,10 +36,13 @@ function EditListingContent() {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
+      toast.success("Listing updated.");
       router.push(`/listings/${id}`);
     } catch (err) {
-      setError(err.message || "Could not update listing");
+      const message = err.message || "Could not update listing";
+      setError(message);
       setFieldErrors(err.errors || []);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -59,7 +63,7 @@ function EditListingContent() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link href={`/listings/${id}`} className="text-sm font-medium text-amber-700 hover:text-amber-800">
-        â† Back to listing
+        ← Back to listing
       </Link>
       <h1 className="mt-4 text-2xl font-semibold tracking-tight text-stone-900">Edit listing</h1>
       <p className="mt-2 text-sm text-stone-600">
@@ -91,4 +95,3 @@ export default function EditListingClient() {
     </ProtectedRoute>
   );
 }
-

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
@@ -35,9 +36,12 @@ function LoginPageContent() {
     setSubmitting(true);
     try {
       await login(form);
+      toast.success("Signed in successfully.");
       router.push(nextPath);
     } catch (err) {
-      setError(err.message || "Login failed");
+      const message = err.message || "Login failed";
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -58,8 +62,8 @@ function LoginPageContent() {
         <div className="mt-6">
           <GoogleSignInButton
             text="signin_with"
-            onSuccess={() => router.push(nextPath)}
-            onError={(msg) => setError(msg)}
+            onSuccess={() => { toast.success("Signed in successfully."); router.push(nextPath); }}
+            onError={(msg) => { setError(msg); toast.error(msg || "Google sign-in failed"); }}
           />
         </div>
 

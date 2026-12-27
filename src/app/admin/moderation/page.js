@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
 import { formatPrice } from "@/components/ListingCard";
@@ -56,8 +57,11 @@ function AdminModerationContent() {
         // keep local state consistent if this list is ever reused
         setApplications((prev) => prev.map((a) => (a._id === id ? updated : a)).filter((a) => a._id !== id));
       }
+      toast.success(decision === "approve" ? "Seller application approved." : "Seller application rejected.");
     } catch (err) {
-      setActionError(err.message || "Could not review application");
+      const message = err.message || "Could not review application";
+      setActionError(message);
+      toast.error(message);
     }
   };
 
@@ -78,8 +82,11 @@ function AdminModerationContent() {
         }
         return next;
       });
+      toast.success(status === "approved" ? "Listing approved." : "Listing rejected.");
     } catch (err) {
-      setActionError(err.message || "Could not moderate listing");
+      const message = err.message || "Could not moderate listing";
+      setActionError(message);
+      toast.error(message);
     }
   };
 
@@ -93,9 +100,12 @@ function AdminModerationContent() {
         body: JSON.stringify(categoryForm),
       });
       setCategoryForm({ name: "", description: "" });
+      toast.success("Category created.");
       await load();
     } catch (err) {
-      setActionError(err.message || "Could not create category");
+      const message = err.message || "Could not create category";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setCategoryBusy(false);
     }

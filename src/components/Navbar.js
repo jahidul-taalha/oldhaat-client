@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import UserAvatar from "@/components/UserAvatar";
 
@@ -29,6 +30,7 @@ export default function Navbar() {
     await logout();
     setMenuOpenPath(null);
     setMobileOpenPath(null);
+    toast.success("Logged out.");
     router.push("/login");
   };
 

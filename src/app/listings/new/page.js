@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import ListingForm from "@/components/ListingForm";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
@@ -38,10 +39,13 @@ function NewListingContent() {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      toast.success("Listing submitted for review.");
       router.push(`/listings/${res.data._id}`);
     } catch (err) {
-      setError(err.message || "Could not create listing");
+      const message = err.message || "Could not create listing";
+      setError(message);
       setFieldErrors(err.errors || []);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

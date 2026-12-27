@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import StateBox from "@/components/StateBox";
 import { formatPrice } from "@/components/ListingCard";
 import { useAuth } from "@/context/AuthContext";
@@ -65,9 +66,12 @@ export default function ListingDetailClient() {
     setActionError("");
     try {
       await apiRequest(`/listings/${id}`, { method: "DELETE" });
+      toast.success("Listing deleted.");
       router.push("/seller/listings");
     } catch (err) {
-      setActionError(err.message || "Could not delete listing");
+      const message = err.message || "Could not delete listing";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
     }
@@ -75,7 +79,9 @@ export default function ListingDetailClient() {
 
   const handleBuy = async () => {
     if (quantity < 1 || quantity > availableQty) {
-      setActionError(`Please select a quantity between 1 and ${availableQty}.`);
+      const message = `Please select a quantity between 1 and ${availableQty}.`;
+      setActionError(message);
+      toast.error(message);
       return;
     }
     setBuying(true);
@@ -91,7 +97,9 @@ export default function ListingDetailClient() {
       }
       throw new Error("Checkout session URL missing");
     } catch (err) {
-      setActionError(err.message || "Could not start checkout");
+      const message = err.message || "Could not start checkout";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setBuying(false);
     }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import StateBox from "@/components/StateBox";
 import { formatPrice } from "@/components/ListingCard";
@@ -41,8 +42,11 @@ function SellerListingsContent() {
         body: JSON.stringify({ availability: !listing.availability }),
       });
       setListings((prev) => prev.map((l) => (l._id === listing._id ? res.data : l)));
+      toast.success(res.data?.availability ? "Listing marked available." : "Listing marked unavailable.");
     } catch (err) {
-      setActionError(err.message || "Could not update availability");
+      const message = err.message || "Could not update availability";
+      setActionError(message);
+      toast.error(message);
     }
   };
 
@@ -52,8 +56,11 @@ function SellerListingsContent() {
     try {
       await apiRequest(`/listings/${listing._id}`, { method: "DELETE" });
       setListings((prev) => prev.filter((l) => l._id !== listing._id));
+      toast.success("Listing deleted.");
     } catch (err) {
-      setActionError(err.message || "Could not delete listing");
+      const message = err.message || "Could not delete listing";
+      setActionError(message);
+      toast.error(message);
     }
   };
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
@@ -34,10 +35,13 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await register(form);
+      toast.success("Account created successfully.");
       router.push("/dashboard");
     } catch (err) {
-      setError(err.message || "Registration failed");
+      const message = err.message || "Registration failed";
+      setError(message);
       setFieldErrors(err.errors || []);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -65,8 +69,8 @@ export default function RegisterPage() {
         <div className="mt-6">
           <GoogleSignInButton
             text="signup_with"
-            onSuccess={() => router.push("/dashboard")}
-            onError={(msg) => { setError(msg); setFieldErrors([]); }}
+            onSuccess={() => { toast.success("Signed in successfully."); router.push("/dashboard"); }}
+            onError={(msg) => { setError(msg); setFieldErrors([]); toast.error(msg || "Google sign-in failed"); }}
           />
         </div>
 
