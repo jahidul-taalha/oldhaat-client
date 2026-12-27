@@ -12,7 +12,7 @@ import { formatPrice } from "@/components/ListingCard";
 const formatMoney = (amount, currency = "bdt") => {
   const cur = String(currency || "bdt").toLowerCase();
   const n = Number(amount || 0);
-  if (cur === "bdt") return `৳${n.toLocaleString("en-BD")}`;
+  if (cur === "bdt") return `\u09F3${n.toLocaleString("en-BD")}`;
   return `${n.toFixed(2)} ${cur.toUpperCase()}`;
 };
 

@@ -49,7 +49,7 @@ function SuccessContent() {
       {status?.listing && (
         <div className="mt-6 rounded-xl bg-stone-50 p-4 text-left">
           <p className="font-medium text-stone-900">{status.listing.title}</p>
-          <p className="mt-1 text-sm text-stone-600">Amount: {String(status.currency || "bdt").toLowerCase() === "bdt" ? `৳${Number(status.amount).toLocaleString("en-BD")}` : `${Number(status.amount).toFixed(2)} ${String(status.currency || "usd").toUpperCase()}`}</p>
+          <p className="mt-1 text-sm text-stone-600">Amount: {String(status.currency || "bdt").toLowerCase() === "bdt" ? `\u09F3${Number(status.amount).toLocaleString("en-BD")}` : `${Number(status.amount).toFixed(2)} ${String(status.currency || "usd").toUpperCase()}`}</p>
           <p className="mt-1 text-sm text-stone-600">Order status: {status.status}</p>
         </div>
       )}

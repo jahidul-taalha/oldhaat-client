@@ -6,7 +6,7 @@ import { apiRequest } from "@/lib/api";
 import { formatPrice } from "@/components/ListingCard";
 
 const STARTER_PROMPTS = [
-  "Find a phone under ৳30,000",
+  "Find a phone under \u09F330,000",
   "Show me good condition furniture",
   "What are the newest listings?",
   "I need a laptop for study",

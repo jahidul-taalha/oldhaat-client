@@ -5,7 +5,7 @@ export const CONDITIONS = ["new", "like-new", "good", "fair", "for-parts"];
 
 export const formatPrice = (price) => {
   if (typeof price !== "number") return String(price ?? "");
-  return `?${price.toLocaleString("en-BD")}`;
+  return `\u09F3${price.toLocaleString("en-BD")}`;
 };
 
 export default function ListingCard({ listing, priority = false }) {

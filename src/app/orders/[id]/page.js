@@ -12,7 +12,7 @@ import { apiRequest } from "@/lib/api";
 const formatMoney = (amount, currency) => {
   const cur = String(currency || "bdt").toLowerCase();
   const n = Number(amount);
-  if (cur === "bdt") return `৳${n.toLocaleString("en-BD")}`;
+  if (cur === "bdt") return `\u09F3${n.toLocaleString("en-BD")}`;
   return `${n.toFixed(2)} ${cur.toUpperCase()}`;
 };
 
