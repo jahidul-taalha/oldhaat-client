@@ -27,6 +27,8 @@ export default function ListingDetailClient() {
   const [reviewForm, setReviewForm] = useState({ rating: "5", comment: "" });
   const [reviewing, setReviewing] = useState(false);
   const [reviewError, setReviewError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [savingWish, setSavingWish] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,6 +55,21 @@ export default function ListingDetailClient() {
   useEffect(() => {
     Promise.resolve().then(load);
   }, [load]);
+
+  useEffect(() => {
+    if (!isAuthenticated || user?.role !== "buyer" || !id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiRequest("/users/me/wishlist");
+        const items = res.data || [];
+        if (!cancelled) setSaved(items.some((item) => String(item._id) === String(id)));
+      } catch {
+        // ignore wishlist load errors on detail page
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isAuthenticated, user?.role, id]);
 
   const isOwner = user && listing?.sellerId === user.id;
   const canManage = isOwner || user?.role === "admin";
@@ -102,6 +119,29 @@ export default function ListingDetailClient() {
       toast.error(message);
     } finally {
       setBuying(false);
+    }
+  };
+
+  const toggleWishlist = async () => {
+    if (!isAuthenticated || user?.role !== "buyer") {
+      toast.error("Sign in as a buyer to save listings.");
+      return;
+    }
+    setSavingWish(true);
+    try {
+      if (saved) {
+        await apiRequest(`/users/me/wishlist/${id}`, { method: "DELETE" });
+        setSaved(false);
+        toast.success("Removed from wishlist.");
+      } else {
+        await apiRequest(`/users/me/wishlist/${id}`, { method: "POST" });
+        setSaved(true);
+        toast.success("Saved to wishlist.");
+      }
+    } catch (err) {
+      toast.error(err.message || "Could not update wishlist");
+    } finally {
+      setSavingWish(false);
     }
   };
 
@@ -174,8 +214,22 @@ export default function ListingDetailClient() {
             {listing.status !== "approved" && canManage && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium capitalize text-amber-800">{listing.status}</span>}
           </div>
 
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-stone-900">{listing.title}</h1>
-          <p className="mt-3 text-2xl font-semibold text-amber-700">{formatPrice(listing.price)}</p>
+          <div className="mt-4 flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight text-stone-900">{listing.title}</h1>
+              <p className="mt-3 text-2xl font-semibold text-amber-700">{formatPrice(listing.price)}</p>
+            </div>
+            {isAuthenticated && user?.role === "buyer" && (
+              <button
+                type="button"
+                onClick={toggleWishlist}
+                disabled={savingWish}
+                className={`shrink-0 rounded-md border px-3 py-2 text-sm font-medium ${saved ? "border-amber-300 bg-amber-50 text-amber-800" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"} disabled:opacity-70`}
+              >
+                {savingWish ? "Saving..." : saved ? "Saved" : "Save"}
+              </button>
+            )}
+          </div>
           {(listing.location || listing.seller?.location) && <p className="mt-2 text-sm text-stone-500">Location: {listing.location || listing.seller?.location}</p>}
           <p className="mt-1 text-sm text-stone-500">
             {summary.count > 0 ? `★ ${summary.averageRating} (${summary.count} review${summary.count === 1 ? "" : "s"})` : "No reviews yet"}
