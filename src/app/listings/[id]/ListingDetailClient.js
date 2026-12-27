@@ -22,6 +22,7 @@ export default function ListingDetailClient() {
   const [actionError, setActionError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [buying, setBuying] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const [reviewForm, setReviewForm] = useState({ rating: "5", comment: "" });
   const [reviewing, setReviewing] = useState(false);
   const [reviewError, setReviewError] = useState("");
@@ -38,6 +39,8 @@ export default function ListingDetailClient() {
       setReviews(reviewRes.data?.reviews || []);
       setSummary(reviewRes.data?.summary || { averageRating: 0, count: 0 });
       setActiveImage(0);
+      const availableQty = Number(listingRes.data?.quantity ?? (listingRes.data?.availability ? 1 : 0));
+      setQuantity(availableQty > 0 ? 1 : 1);
     } catch (err) {
       setError(err.message || "Listing not found");
       setListing(null);
@@ -52,7 +55,9 @@ export default function ListingDetailClient() {
 
   const isOwner = user && listing?.sellerId === user.id;
   const canManage = isOwner || user?.role === "admin";
-  const canBuy = listing?.availability && listing?.status === "approved" && isAuthenticated && user?.role === "buyer" && !isOwner;
+  const availableQty = Number(listing?.quantity ?? (listing?.availability ? 1 : 0));
+  const inStock = listing?.status === "approved" && availableQty > 0;
+  const canBuy = inStock && isAuthenticated && user?.role === "buyer" && !isOwner;
 
   const handleDelete = async () => {
     if (!window.confirm("Delete this listing?")) return;
@@ -69,12 +74,16 @@ export default function ListingDetailClient() {
   };
 
   const handleBuy = async () => {
+    if (quantity < 1 || quantity > availableQty) {
+      setActionError(`Please select a quantity between 1 and ${availableQty}.`);
+      return;
+    }
     setBuying(true);
     setActionError("");
     try {
       const res = await apiRequest("/payments/checkout-session", {
         method: "POST",
-        body: JSON.stringify({ listingId: id }),
+        body: JSON.stringify({ listingId: id, quantity }),
       });
       if (res.data?.url) {
         window.location.href = res.data.url;
@@ -152,7 +161,8 @@ export default function ListingDetailClient() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium capitalize text-stone-700">{listing.condition?.replace("-", " ")}</span>
             {listing.category?.name && <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-700">{listing.category.name}</span>}
-            {!listing.availability && <span className="rounded-full bg-stone-200 px-3 py-1 text-xs font-medium text-stone-700">Unavailable</span>}
+            {!inStock && listing.status === "approved" && <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-800">Out of stock</span>}
+            {inStock && <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">{availableQty} available</span>}
             {listing.status !== "approved" && canManage && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium capitalize text-amber-800">{listing.status}</span>}
           </div>
 
@@ -177,16 +187,39 @@ export default function ListingDetailClient() {
             <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">Moderation note: {listing.moderationReason}</div>
           )}
 
-          {canBuy && (
-            <div className="mt-8">
-              <button type="button" onClick={handleBuy} disabled={buying} className="w-full rounded-md bg-amber-600 px-5 py-3 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-70 sm:w-auto">
-                {buying ? "Redirecting to Stripe..." : "Buy now with Stripe"}
-              </button>
-              <p className="mt-2 text-xs text-stone-500">Secure checkout via Stripe. Payment is confirmed by webhook.</p>
+          {listing.status === "approved" && !inStock && (
+            <div className="mt-8 rounded-xl border border-stone-200 bg-stone-50 p-4">
+              <p className="font-medium text-stone-900">Out of stock</p>
+              <p className="mt-1 text-sm text-stone-600">This item is currently unavailable. Check back later or browse similar listings.</p>
+              <Link href="/" className="mt-3 inline-flex text-sm font-medium text-amber-700 hover:text-amber-800">Browse marketplace</Link>
             </div>
           )}
 
-          {!isAuthenticated && listing.availability && listing.status === "approved" && (
+          {canBuy && (
+            <div className="mt-8 space-y-3">
+              <div className="flex flex-wrap items-end gap-3">
+                <div>
+                  <label htmlFor="buy-qty" className="mb-1 block text-sm font-medium text-stone-700">Quantity</label>
+                  <input
+                    id="buy-qty"
+                    type="number"
+                    min={1}
+                    max={availableQty}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Math.max(1, Math.min(availableQty, Math.floor(Number(e.target.value) || 1))))}
+                    className="w-28 rounded-md border border-stone-300 px-3 py-2 text-sm outline-none ring-amber-500 focus:ring-2"
+                  />
+                </div>
+                <p className="pb-2 text-sm text-stone-500">{availableQty} available</p>
+              </div>
+              <button type="button" onClick={handleBuy} disabled={buying} className="w-full rounded-md bg-amber-600 px-5 py-3 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-70 sm:w-auto">
+                {buying ? "Redirecting to Stripe..." : `Buy ${quantity} now with Stripe`}
+              </button>
+              <p className="text-xs text-stone-500">Secure checkout via Stripe. Payment is confirmed by webhook.</p>
+            </div>
+          )}
+
+          {!isAuthenticated && inStock && (
             <div className="mt-8">
               <Link href="/login" className="inline-flex rounded-md bg-amber-600 px-5 py-3 text-sm font-medium text-white hover:bg-amber-700">Sign in to buy</Link>
             </div>

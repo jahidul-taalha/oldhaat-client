@@ -75,7 +75,7 @@ function SellerListingsContent() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-stone-900">My listings</h1>
-          <p className="mt-1 text-sm text-stone-600">Manage your items, availability and moderation status.</p>
+          <p className="mt-1 text-sm text-stone-600">Manage your items, stock, availability and moderation status.</p>
         </div>
         <Link
           href="/listings/new"
@@ -104,7 +104,9 @@ function SellerListingsContent() {
           } />
         ) : (
           <div className="space-y-3">
-            {listings.map((listing) => (
+            {listings.map((listing) => {
+              const stock = typeof listing.quantity === "number" ? listing.quantity : (listing.availability ? 1 : 0);
+              return (
               <div key={listing._id} className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
                 <div className="h-20 w-24 shrink-0 overflow-hidden rounded-md bg-stone-100">
                   {listing.images?.[0] ? (
@@ -121,11 +123,11 @@ function SellerListingsContent() {
                       listing.status === "approved" ? "bg-emerald-100 text-emerald-800" :
                       listing.status === "rejected" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"
                     }`}>{listing.status}</span>
-                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
-                      {listing.availability ? "Available" : "Unavailable"}
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${stock > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
+                      {stock > 0 ? `Stock: ${stock}` : "Out of stock"}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-stone-600">{formatPrice(listing.price)} · {listing.category?.name}</p>
+                  <p className="mt-1 text-sm text-stone-600">{formatPrice(listing.price)} • {listing.category?.name || "No category"}</p>
                   {listing.status === "rejected" && listing.moderationReason && (
                     <p className="mt-1 text-xs text-red-700">Reason: {listing.moderationReason}</p>
                   )}
@@ -146,7 +148,7 @@ function SellerListingsContent() {
                   </button>
                 </div>
               </div>
-            ))}
+            );})}
           </div>
         )}
       </div>

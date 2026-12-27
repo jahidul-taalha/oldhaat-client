@@ -42,6 +42,8 @@ function OrderDetailContent() {
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><StateBox type="loading" title="Loading order..." /></div>;
   if (error || !order) return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><StateBox type="error" title="Order unavailable" message={error} action={<Link href="/orders" className="font-medium text-amber-700">Back to orders</Link>} /></div>;
 
+  const qty = order.quantity || order.listingSnapshot?.quantity || 1;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link href="/orders" className="text-sm font-medium text-amber-700 hover:text-amber-800">← Back to orders</Link>
@@ -53,13 +55,14 @@ function OrderDetailContent() {
             <p className="mt-2 text-sm text-stone-600">Placed {new Date(order.createdAt).toLocaleString()}</p>
           </div>
           <div className="flex gap-2">
-            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium capitalize text-stone-700">{order.status.replace("_", " ")}</span>
+            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium capitalize text-stone-700">{String(order.status).replace(/_/g, " ")}</span>
             <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${order.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{order.paymentStatus}</span>
           </div>
         </div>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Amount</dt><dd className="mt-1 text-sm text-stone-900">{formatMoney(order.amount, order.currency)}</dd></div>
+          <div><dt className="text-xs uppercase tracking-wide text-stone-500">Quantity</dt><dd className="mt-1 text-sm text-stone-900">{qty}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Transaction ref</dt><dd className="mt-1 break-all text-sm text-stone-900">{order.stripePaymentIntentId || order.stripeSessionId || "Not available"}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Payment</dt><dd className="mt-1 text-sm text-stone-900">{order.paymentStatus}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-stone-500">Listing ID</dt><dd className="mt-1 break-all text-sm text-stone-900">{String(order.listingId)}</dd></div>

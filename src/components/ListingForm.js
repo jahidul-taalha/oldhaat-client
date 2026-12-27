@@ -27,6 +27,7 @@ export default function ListingForm({ initial = {}, onSubmit, submitLabel = "Sav
     title: initial.title || "",
     description: initial.description || "",
     price: initial.price ?? "",
+    quantity: initial.quantity ?? 1,
     categoryId: initial.categoryId || "",
     condition: initial.condition || "good",
     images: initial.images || [],
@@ -80,9 +81,12 @@ export default function ListingForm({ initial = {}, onSubmit, submitLabel = "Sav
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const quantity = Math.max(0, Math.floor(Number(form.quantity)));
     onSubmit({
       ...form,
       price: Number(form.price),
+      quantity,
+      availability: quantity > 0 ? form.availability : false,
       categoryId: form.categoryId,
     });
   };
@@ -109,14 +113,23 @@ export default function ListingForm({ initial = {}, onSubmit, submitLabel = "Sav
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label htmlFor="price" className="mb-1 block text-sm font-medium text-stone-700">Price</label>
+          <label htmlFor="price" className="mb-1 block text-sm font-medium text-stone-700">Price (BDT)</label>
           <input
             id="price" name="price" type="number" required min="0" step="0.01"
             value={form.price} onChange={(e) => setField("price", e.target.value)}
             className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm outline-none ring-amber-500 focus:ring-2"
           />
+        </div>
+        <div>
+          <label htmlFor="quantity" className="mb-1 block text-sm font-medium text-stone-700">Available quantity</label>
+          <input
+            id="quantity" name="quantity" type="number" required min="0" max="100000" step="1"
+            value={form.quantity} onChange={(e) => setField("quantity", e.target.value)}
+            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm outline-none ring-amber-500 focus:ring-2"
+          />
+          <p className="mt-1 text-xs text-stone-500">Set 0 to mark out of stock.</p>
         </div>
         <div>
           <label htmlFor="categoryId" className="mb-1 block text-sm font-medium text-stone-700">Category</label>
