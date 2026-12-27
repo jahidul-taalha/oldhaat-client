@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   --background: #fafaf9;
@@ -30,3 +30,36 @@ body {
 .hero-fade-up-delay { animation: fade-up .7s ease-out .15s both; }
 .hero-fade-up-delay-2 { animation: fade-up .7s ease-out .3s both; }
 .hero-fade-in { animation: fade-in .9s ease-out .1s both; }
+
+@keyframes assistant-float {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.assistant-float {
+  animation: assistant-float 4s ease-in-out infinite;
+}
+.assistant-float:hover,
+.assistant-float:focus-visible {
+  animation-play-state: paused;
+}
+
+@keyframes fade-slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal-up {
+  animation: fade-slide-up .55s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-up,
+  .hero-fade-up-delay,
+  .hero-fade-up-delay-2,
+  .hero-fade-in,
+  .assistant-float,
+  .reveal-up {
+    animation: none !important;
+    transition: none !important;
+  }
+}

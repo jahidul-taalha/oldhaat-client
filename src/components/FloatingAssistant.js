@@ -57,7 +57,7 @@ export default function FloatingAssistant() {
           onMouseLeave={() => setShowTip(false)}
           onFocus={() => setShowTip(true)}
           onBlur={() => setShowTip(false)}
-          className="group inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-600 text-white shadow-lg shadow-amber-900/20 ring-1 ring-amber-500/30 transition duration-200 hover:-translate-y-1 hover:bg-amber-700 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+          className="assistant-float group inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#EC4899] text-white shadow-lg shadow-pink-900/20 ring-1 ring-white/70 transition duration-200 hover:-translate-y-1 hover:bg-[#db2777] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-pink-300 focus:ring-offset-2"
           aria-label={open ? "Close AI assistant" : "Ask OldHaat AI"}
           aria-expanded={open}
         >
@@ -70,7 +70,6 @@ export default function FloatingAssistant() {
               <path d="M16.5 4.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5.5-1.2Z" fill="currentColor" stroke="none"/>
             </svg>
           )}
-          {!open && <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-60" /><span className="relative inline-flex h-4 w-4 rounded-full bg-amber-300" /></span>}
         </button>
       </div>
     </div>

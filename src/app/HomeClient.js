@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -24,15 +24,15 @@ const DEFAULT_FILTERS = {
 };
 
 const CATEGORY_ICONS = {
-  electronics: "💻",
-  furniture: "🪑",
-  vehicles: "🚲",
-  books: "📚",
-  fashion: "🧥",
-  sports: "🏸",
-  home: "🏠",
-  music: "🎸",
-  default: "🛍️",
+  electronics: "??",
+  furniture: "??",
+  vehicles: "??",
+  books: "??",
+  fashion: "??",
+  sports: "??",
+  home: "??",
+  music: "??",
+  default: "???",
 };
 
 function categoryIcon(name = "") {
@@ -90,6 +90,7 @@ export default function HomeClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [heroMode, setHeroMode] = useState("buy");
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -194,89 +195,135 @@ export default function HomeClient() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-stone-200 bg-[#FBF7F2]">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl" />
-          <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-orange-100/70 blur-3xl" />
-          <div className="absolute bottom-0 left-1/3 h-48 w-48 rounded-full bg-stone-200/60 blur-3xl" />
-        </div>
+      <section className="overflow-hidden bg-[#C2410C]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-8 lg:py-16">
+          <div className="max-w-xl">
+            <div className="inline-flex rounded-full bg-amber-700/40 p-1 ring-1 ring-white/15">
+              <button
+                type="button"
+                onClick={() => setHeroMode("buy")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 ${heroMode === "buy" ? "bg-white text-amber-700 shadow-sm" : "text-white/90 hover:text-white"}`}
+                aria-pressed={heroMode === "buy"}
+              >
+                Buy
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroMode("sell")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 ${heroMode === "sell" ? "bg-white text-amber-700 shadow-sm" : "text-white/90 hover:text-white"}`}
+                aria-pressed={heroMode === "sell"}
+              >
+                Sell
+              </button>
+            </div>
 
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:items-end lg:gap-14 lg:py-20">
-          <div className="max-w-2xl">
-            <p className="hero-fade-up inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-white/70 px-4 py-1.5 text-sm font-medium text-amber-800 shadow-sm backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              Bangladesh&apos;s community marketplace for pre-owned goods
+            <div className="relative mt-7 min-h-[10rem] sm:min-h-[12rem] lg:min-h-[13rem]">
+              <h1
+                key={heroMode}
+                className="text-5xl font-bold leading-[0.95] tracking-tight text-white transition-all duration-500 animate-[fadeSlide_.45s_ease-out] sm:text-6xl lg:text-7xl"
+                style={{ animation: "heroSwap .45s ease-out" }}
+              >
+                {heroMode === "buy" ? (
+                  <>
+                    <span className="block">Give great things</span>
+                    <span className="block">a second life.</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block">Turn unused things</span>
+                    <span className="block">into cash.</span>
+                  </>
+                )}
+              </h1>
+            </div>
+
+            <p className="mt-5 max-w-md text-base leading-7 text-white/90 sm:text-lg">
+              Buy and sell pre-owned goods, safely and locally.
             </p>
 
-            <h1 className="hero-fade-up-delay mt-6 text-5xl font-semibold leading-[0.95] tracking-tight text-stone-950 sm:text-6xl lg:text-7xl">
-              Give great things
-              <span className="mt-2 block font-serif italic text-amber-700">a second life.</span>
-            </h1>
-
-            <p className="hero-fade-up-delay mt-6 max-w-xl text-base leading-8 text-stone-600 sm:text-lg">
-              OldHaat brings buyers and sellers together to trade quality pre-owned phones, furniture, books, and everyday essentials — simply, safely, and locally.
-            </p>
-
-            <div className="hero-fade-up-delay-2 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a href="#marketplace" className="inline-flex items-center justify-center rounded-full bg-amber-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-amber-600/20 transition hover:-translate-y-0.5 hover:bg-amber-700">
-                Explore Listings
-                <svg viewBox="0 0 24 24" className="ml-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5"/></svg>
-              </a>
-              <Link href="/listings/new" className="inline-flex items-center justify-center rounded-full border border-stone-300 bg-white/80 px-7 py-3.5 text-sm font-semibold text-stone-800 transition hover:-translate-y-0.5 hover:border-stone-400 hover:bg-white">
-                Start Selling
+            <div className="mt-8">
+              <Link
+                href={heroMode === "buy" ? "/#marketplace" : "/listings/new"}
+                className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-amber-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-amber-50"
+              >
+                {heroMode === "buy" ? "Explore Listings" : "Start Selling"}
               </Link>
             </div>
 
-            <div className="mt-10 grid gap-5 border-t border-stone-200/80 pt-6 sm:grid-cols-3">
+            <div className="mt-10 grid gap-3 sm:grid-cols-3">
               {[
-                { title: "Verified community", desc: "Moderated listings and approved sellers." },
-                { title: "Secure checkout", desc: "Stripe payments with trusted order flow." },
-                { title: "Local value", desc: "Pre-owned finds that make sense in BDT." },
+                {
+                  label: "Verified community",
+                  icon: (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M9 12.5 11 14.5 15.5 9.5" />
+                      <path d="M12 3.5 19 6.5V12c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5V6.5l7-3Z" />
+                    </svg>
+                  ),
+                },
+                {
+                  label: "Secure checkout",
+                  icon: (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <rect x="3.5" y="6.5" width="17" height="11" rx="2.5" />
+                      <path d="M3.5 10h17M7.5 14h3" />
+                    </svg>
+                  ),
+                },
+                {
+                  label: "Local value",
+                  icon: (
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z" />
+                      <circle cx="12" cy="11" r="2.5" />
+                    </svg>
+                  ),
+                },
               ].map((item) => (
-                <div key={item.title} className="flex gap-3">
-                  <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 4 4 10-9"/></svg>
+                <div key={item.label} className="flex items-center gap-3 rounded-2xl bg-amber-700/35 px-4 py-3 ring-1 ring-white/10">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                    {item.icon}
                   </span>
-                  <div>
-                    <p className="text-sm font-semibold text-stone-900">{item.title}</p>
-                    <p className="mt-1 text-xs leading-5 text-stone-500">{item.desc}</p>
-                  </div>
+                  <span className="text-sm font-medium leading-5 text-white">{item.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="hero-fade-in relative mx-auto w-full max-w-xl lg:max-w-none">
-            <div className="absolute -right-3 -top-3 hidden h-full w-full rounded-[2rem] border border-amber-200/70 bg-amber-100/30 sm:block" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-stone-200 shadow-2xl shadow-stone-900/10">
-              <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]">
-                <Image
-                  src="https://images.unsplash.com/photo-1556742111-a301076d9d18?auto=format&fit=crop&w=1400&q=80"
-                  alt="A customer completing a purchase, representing a trusted second-hand marketplace exchange"
-                  fill
-                  priority
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 46vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/55 via-stone-950/0 to-stone-950/5" />
-                <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-800 shadow-sm backdrop-blur">
-                  Buy &amp; sell with confidence
-                </div>
-                <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
-                  <div className="max-w-xs rounded-2xl border border-white/30 bg-white/92 p-4 shadow-lg backdrop-blur">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">The OldHaat way</p>
-                    <p className="mt-2 text-sm leading-6 text-stone-700">Real people. Real listings. A smarter way to pass things on.</p>
-                  </div>
+          <div className="relative mx-auto w-full max-w-lg pb-4 pt-2 lg:max-w-none">
+            <div className="relative mx-auto h-[340px] w-full max-w-[520px] sm:h-[420px] lg:h-[480px]">
+              <div className="absolute left-0 top-10 w-[42%] rotate-[-8deg] overflow-hidden rounded-[1.75rem] border-4 border-white/20 bg-amber-100 shadow-2xl shadow-amber-950/20 sm:left-2 sm:top-12">
+                <div className="relative aspect-[4/5]">
+                  <Image src="/demo/iphone-13.jpg" alt="Pre-owned smartphone" fill className="object-cover" sizes="(max-width: 1024px) 40vw, 20vw" />
                 </div>
               </div>
-            </div>
 
-            <div className="absolute -left-2 bottom-10 hidden rounded-2xl border border-stone-200 bg-white/95 p-4 shadow-lg backdrop-blur sm:-left-6 sm:block">
-              <p className="text-xs font-medium text-stone-500">Built for everyday deals</p>
-              <p className="mt-1 text-lg font-semibold text-stone-900">Phones • Furniture • Books</p>
+              <div className="absolute right-0 top-6 w-[42%] rotate-[8deg] overflow-hidden rounded-[1.75rem] border-4 border-white/20 bg-amber-100 shadow-2xl shadow-amber-950/20 sm:right-2 sm:top-8">
+                <div className="relative aspect-[4/5]">
+                  <Image src="/demo/fiction-books.jpg" alt="Pre-owned books" fill className="object-cover" sizes="(max-width: 1024px) 40vw, 20vw" />
+                </div>
+              </div>
+
+              <div className="absolute left-1/2 top-0 z-10 w-[56%] -translate-x-1/2 overflow-hidden rounded-[2rem] border-4 border-white/25 bg-amber-100 shadow-2xl shadow-amber-950/25">
+                <div className="relative aspect-[4/5]">
+                  <Image src="/demo/study-desk.jpg" alt="Pre-owned furniture desk setup" fill priority className="object-cover" sizes="(max-width: 1024px) 55vw, 28vw" />
+                </div>
+              </div>
+
+              <div className="absolute -bottom-2 left-6 z-20 rounded-2xl bg-white px-4 py-3 shadow-lg sm:left-8">
+                <p className="text-xs font-medium text-stone-500">Pre-owned, re-loved</p>
+                <p className="mt-0.5 text-sm font-semibold text-stone-900">Phones � Furniture � Books</p>
+              </div>
             </div>
           </div>
         </div>
+
+        <style jsx>{`
+          @keyframes heroSwap {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
       </section>
 
       <section id="categories" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
@@ -285,14 +332,25 @@ export default function HomeClient() {
             <p className="text-sm font-medium text-amber-700">Browse by category</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Popular categories</h2>
           </div>
-          <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">See all listings →</a>
+          <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">See all listings ?</a>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {(categories.length ? categories : []).slice(0,6).map((cat) => (
-            <button key={cat._id} type="button" onClick={() => { updateFilter("categoryId", cat._id); document.getElementById("marketplace")?.scrollIntoView({behavior:"smooth"}); }} className="rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-xl">{categoryIcon(cat.name)}</div>
+          {(categories.length ? categories : []).slice(0,6).map((cat, idx) => (
+            <button
+              key={cat._id}
+              type="button"
+              onClick={() => { updateFilter("categoryId", cat._id); document.getElementById("marketplace")?.scrollIntoView({behavior:"smooth"}); }}
+              className="reveal-up group rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_8px_24px_-8px_rgba(251,146,60,0.35)] focus:outline-none focus:ring-2 focus:ring-amber-500"
+              style={{ animationDelay: `${idx * 60}ms` }}
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-orange-50 text-xl text-amber-700 ring-1 ring-amber-100 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:from-amber-200 group-hover:to-orange-100">
+                {categoryIcon(cat.name)}
+              </div>
               <p className="mt-4 font-medium text-stone-900">{cat.name}</p>
-              <p className="mt-1 text-xs text-stone-500">Browse items</p>
+              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-stone-500 transition-colors group-hover:text-amber-700">
+                Browse items
+                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </p>
             </button>
           ))}
           {!homeLoading && categories.length === 0 && <p className="col-span-full text-sm text-stone-500">Categories will appear here.</p>}
@@ -306,7 +364,7 @@ export default function HomeClient() {
               <p className="text-sm font-medium text-amber-700">Handpicked for you</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Featured products</h2>
             </div>
-            <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">Browse marketplace →</a>
+            <a href="#marketplace" className="text-sm font-medium text-stone-700 hover:text-amber-700">Browse marketplace ?</a>
           </div>
           <div className="mt-8">
             {homeLoading ? (
@@ -332,50 +390,50 @@ export default function HomeClient() {
           <p className="text-sm text-stone-500">{meta.total} result{meta.total === 1 ? "" : "s"}</p>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+        <div className="reveal-up mt-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
             <div className="xl:col-span-2">
-              <label htmlFor="search" className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Search</label>
-              <input id="search" type="search" value={filters.search} onChange={(e) => updateFilter("search", e.target.value)} placeholder="Search by title or description" className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2" />
+              <label htmlFor="search" className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-500"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16.5 16.5 3.5 3.5"/></svg>Search</label>
+              <input id="search" type="search" value={filters.search} onChange={(e) => updateFilter("search", e.target.value)} placeholder="Search by title or description" className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30" />
             </div>
             <div>
-              <label htmlFor="categoryId" className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Category</label>
-              <select id="categoryId" value={filters.categoryId} onChange={(e) => updateFilter("categoryId", e.target.value)} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2">
+              <label htmlFor="categoryId" className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-500"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg>Category</label>
+              <select id="categoryId" value={filters.categoryId} onChange={(e) => updateFilter("categoryId", e.target.value)} className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30">
                 <option value="">All categories</option>
                 {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="condition" className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Condition</label>
-              <select id="condition" value={filters.condition} onChange={(e) => updateFilter("condition", e.target.value)} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2">
+              <label htmlFor="condition" className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-500"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 12.5 11 14.5 15.5 9.5"/><circle cx="12" cy="12" r="8.5"/></svg>Condition</label>
+              <select id="condition" value={filters.condition} onChange={(e) => updateFilter("condition", e.target.value)} className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30">
                 <option value="">All conditions</option>
                 {CONDITIONS.map((condition) => <option key={condition} value={condition}>{condition.replace("-", " ")}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="minPrice" className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Min price (BDT)</label>
-              <input id="minPrice" type="number" min="0" value={filters.minPrice} onChange={(e) => updateFilter("minPrice", e.target.value)} placeholder="0" className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2" />
+              <label htmlFor="minPrice" className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-500"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3v18M7 7c0-1.7 2.2-3 5-3s5 1.3 5 3-2.2 3-5 3-5 1.3-5 3 2.2 3 5 3 5-1.3 5-3"/></svg>Min price (BDT)</label>
+              <input id="minPrice" type="number" min="0" value={filters.minPrice} onChange={(e) => updateFilter("minPrice", e.target.value)} placeholder="0" className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30" />
             </div>
             <div>
-              <label htmlFor="maxPrice" className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Max price (BDT)</label>
-              <input id="maxPrice" type="number" min="0" value={filters.maxPrice} onChange={(e) => updateFilter("maxPrice", e.target.value)} placeholder="Any" className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2" />
+              <label htmlFor="maxPrice" className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-500"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3v18M7 7c0-1.7 2.2-3 5-3s5 1.3 5 3-2.2 3-5 3-5 1.3-5 3 2.2 3 5 3 5-1.3 5-3"/></svg>Max price (BDT)</label>
+              <input id="maxPrice" type="number" min="0" value={filters.maxPrice} onChange={(e) => updateFilter("maxPrice", e.target.value)} placeholder="Any" className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30" />
             </div>
           </div>
           <div className="mt-3 flex flex-col gap-3 border-t border-stone-100 pt-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="w-full sm:max-w-xs">
-              <label htmlFor="sort" className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Sort by</label>
-              <select id="sort" value={filters.sort} onChange={(e) => updateFilter("sort", e.target.value)} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none ring-amber-500 focus:ring-2">
+              <label htmlFor="sort" className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-500"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 4v16M7 20l-3-3M7 20l3-3M14 6h7M14 12h5M14 18h3"/></svg>Sort by</label>
+              <select id="sort" value={filters.sort} onChange={(e) => updateFilter("sort", e.target.value)} className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30">
                 {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </div>
-            {hasActiveFilters && <button type="button" onClick={clearFilters} className="rounded-md border border-stone-300 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50">Clear filters</button>}
+            {hasActiveFilters && <button type="button" onClick={clearFilters} className="h-11 rounded-lg border border-stone-300 px-4 text-sm font-medium text-stone-700 transition hover:bg-stone-50">Clear filters</button>}
           </div>
         </div>
 
         <div className="mt-8">
           {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({length:8}).map((_,i)=><ListingSkeleton key={i} />)}</div> : error ? <StateBox type="error" title="Could not load listings" message={error} action={<button type="button" onClick={() => setRefreshKey((k) => k + 1)} className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">Retry</button>} /> : listings.length === 0 ? <StateBox type="empty" title="No listings found" message="Try adjusting or clearing your filters." action={hasActiveFilters ? <button type="button" onClick={clearFilters} className="font-medium text-amber-700 hover:text-amber-800">Clear filters</button> : null} /> : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div key={`${meta.page}-${filters.sort}-${filters.categoryId}-${filters.condition}-${debouncedSearch}-${filters.minPrice}-${filters.maxPrice}`} className="reveal-up grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {listings.map((listing) => <ListingCard key={listing._id} listing={listing} />)}
               </div>
               <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-stone-200 pt-6 sm:flex-row">
@@ -471,9 +529,9 @@ export default function HomeClient() {
             <p className="text-sm font-medium text-amber-700">Why choose OldHaat</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">A marketplace built for trust</h2>
             <div className="mt-6 space-y-4">
-              {[["Verified listings","Admin moderation and seller approval help keep the marketplace clean."],["Real value","Find quality pre-owned products at realistic prices in BDT."],["Built for community","OldHaat makes reuse easy — good for your wallet and the planet."]].map(([t,d]) => (
+              {[["Verified listings","Admin moderation and seller approval help keep the marketplace clean."],["Real value","Find quality pre-owned products at realistic prices in BDT."],["Built for community","OldHaat makes reuse easy � good for your wallet and the planet."]].map(([t,d]) => (
                 <div key={t} className="flex gap-3">
-                  <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">✓</span>
+                  <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">?</span>
                   <div><p className="font-medium text-stone-900">{t}</p><p className="text-sm leading-6 text-stone-600">{d}</p></div>
                 </div>
               ))}
@@ -482,9 +540,9 @@ export default function HomeClient() {
           <div className="rounded-3xl bg-stone-900 p-8 text-white shadow-sm">
             <p className="text-sm font-medium text-amber-300">AI Shopping Assistant</p>
             <h3 className="mt-3 text-2xl font-semibold">Not sure what to buy?</h3>
-            <p className="mt-3 text-sm leading-7 text-stone-300">Ask OldHaat AI to find products by budget, category, or condition. It recommends real approved listings from the marketplace — no fake products.</p>
+            <p className="mt-3 text-sm leading-7 text-stone-300">Ask OldHaat AI to find products by budget, category, or condition. It recommends real approved listings from the marketplace � no fake products.</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {["Phone under ৳30,000","Good condition desk","Laptop for study"].map((p) => (
+              {["Phone under ?30,000","Good condition desk","Laptop for study"].map((p) => (
                 <span key={p} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-stone-200">{p}</span>
               ))}
             </div>
@@ -520,3 +578,4 @@ export default function HomeClient() {
     </div>
   );
 }
+
