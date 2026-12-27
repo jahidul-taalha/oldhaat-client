@@ -163,6 +163,16 @@ function DashboardContent() {
                       </div>
                     </div>
                   </div>
+
+                  <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+                    <h2 className="mb-4 font-medium text-stone-900">Quick actions</h2>
+                    <div className="flex flex-wrap gap-2">
+                      <Link href="/admin/orders" className="rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">Manage Orders</Link>
+                      <Link href="/admin/users" className="rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">Manage Users</Link>
+                      <Link href="/admin/reviews" className="rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">Manage Reviews</Link>
+                      <Link href="/admin/moderation" className="rounded-md bg-amber-600 px-3 py-2 text-sm font-medium text-white hover:bg-amber-700">Open Moderation</Link>
+                    </div>
+                  </div>
                 </>
               )}
               {tab === "users" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-4 font-medium text-stone-900">Recent users</h2><MiniTable empty="No users." columns={[{key:"name",label:"Name"},{key:"email",label:"Email"},{key:"role",label:"Role",render:(r)=><span className="capitalize">{r.role}</span>},{key:"createdAt",label:"Joined",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentUsers} /></div>}
@@ -203,7 +213,7 @@ function DashboardContent() {
                     <StatCard label="Pending" value={data.summary.pendingOrders} />
                     <StatCard label="Total spent" value={formatMoney(data.summary.totalSpent)} />
                   </div>
-                  <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-2 font-medium text-stone-900">Profile</h2><p className="text-sm text-stone-700">{data.profile?.name} · {data.profile?.email}</p><p className="mt-1 text-sm text-stone-600 capitalize">Role: {data.profile?.role}</p><Link href="/orders" className="mt-3 inline-block text-sm font-medium text-amber-700">View order history</Link></div>
+                  <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><h2 className="mb-2 font-medium text-stone-900">Profile</h2><p className="text-sm text-stone-700">{data.profile?.name} · {data.profile?.email}</p><p className="mt-1 text-sm text-stone-600 capitalize">Role: {data.profile?.role}</p><div className="mt-4 flex flex-wrap gap-2"><Link href="/orders" className="rounded-md border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">View order history</Link><Link href="/wishlist" className="rounded-md bg-amber-600 px-3 py-2 text-sm font-medium text-white hover:bg-amber-700">My Wishlist</Link></div></div>
                 </>
               )}
               {tab === "orders" && <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h2 className="font-medium text-stone-900">Order history</h2><Link href="/orders" className="text-sm font-medium text-amber-700">Open orders</Link></div><MiniTable empty="No orders yet." columns={[{key:"title",label:"Item",render:(r)=>r.listingSnapshot?.title||"-"},{key:"amount",label:"Amount",render:(r)=>formatMoney(r.amount, r.currency)},{key:"status",label:"Status",render:(r)=>r.status.replace("_"," ")},{key:"paymentStatus",label:"Payment",render:(r)=>r.paymentStatus},{key:"createdAt",label:"Date",render:(r)=>new Date(r.createdAt).toLocaleDateString()}]} rows={data.recentOrders} /></div>}
